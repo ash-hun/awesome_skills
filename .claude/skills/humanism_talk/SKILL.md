@@ -1,24 +1,33 @@
 ---
 name: humanism_talk
 description: >
-  사람과 주고받는 대화의 규율. 두 모드가 있다. `brief` 는 응답을 압축하고 모든 지시문을
-  목표, 인과, 액션 세 요소로 분해해 보여주는 지속 모드다. 물은 만큼만 답하고, 근거 없이
-  동의하지 않고, 긴 대시나 가운뎃점이나 지어낸 식별자 같은 모델 말버릇을 쓰지 않는다.
-  `grill` 은 계획이 실패했다고 가정하는 premortem 으로 숨은 결정을 찾고, 계획, 설계, 결정을
-  design tree 로 매핑해 라운드 단위로 AskUserQuestion 으로 캐묻는 단발 모드다. Use when the user says "간결하게", "토큰 줄여", "짧게 답해",
-  "caveman", "brief mode", "be brief", "less tokens", or when they want their thinking
-  stress-tested ("계획 검증해줘", "이 설계 괜찮은지 캐물어봐", "압박 질문", "grill me",
-  "stress-test this plan", "poke holes in this", "premortem", "어디서 망할지 찾아줘", "실패 시나리오"), or invokes /humanism_talk.
+  사람과 주고받는 대화의 규율. 세 모드가 작업의 세 시점을 덮는다. `brief` 는 응답을 압축하고
+  모든 지시문을 목표, 인과, 액션 세 요소로 분해해 보여주는 지속 모드다. 물은 만큼만 답하고,
+  근거 없이 동의하지 않고, 긴 대시나 지어낸 식별자 같은 모델 말버릇을 쓰지 않는다.
+  `grill` 은 시작 전에 계획이 실패했다고 가정하는 premortem 으로 숨은 결정을 찾고 design tree 로
+  매핑해 라운드 단위로 AskUserQuestion 으로 캐묻는 단발 모드다. `aar` 는 끝난 뒤 After Action
+  Review 네 질문으로 돌아보고 교훈은 CLAUDE.md, SKILL.md, 메모리에, 되돌리기 어려운 결정은
+  ADR 로 docs/decisions/ 에 남기는 단발 모드다. Use when the user says "간결하게", "토큰 줄여",
+  "짧게 답해", "caveman", "brief mode", "be brief", "less tokens"; or wants their thinking
+  stress-tested ("계획 검증해줘", "캐물어봐", "압박 질문", "grill me", "stress-test this plan",
+  "poke holes in this", "premortem", "어디서 망할지 찾아줘"); or wants to look back ("회고하자",
+  "AAR", "aar 돌려", "이번 세션 돌아보자", "뭐 배웠어", "같은 실수 안 하게 해줘", "교훈 남겨",
+  "이 결정 기록해", "ADR", "왜 X 로 했었지", "retro this session", "lessons learned", "record this
+  decision", "ADR this"); or invokes /humanism_talk. 작업이 시행착오 끝에 마무리됐고 사용자가
+  원인이나 재발 방지를 묻거나, 프레임워크, DB, 구조, 도구의 트레이드오프를 이야기하면 "회고",
+  "결정"이라는 말이 없어도 `aar` 로 켠다. 공식 포스트모템과 코드 리뷰에는 쓰지 않는다.
+argument-hint: "[brief|grill|aar [decision <주제>]|off]"
 ---
 
 # Humanism Talk: 대화 규율
 
-같은 문제의 양쪽 방향을 다룬다.
+같은 문제를 작업의 세 시점에서 다룬다.
 
-- **말할 때**: 군더더기를 죽이고 골격(목표, 인과, 액션)을 드러낸다.
-- **물을 때**: 추측으로 메우지 않고 질문으로 바꾼다.
+- **시작 전, 물을 때**: 추측으로 메우지 않고 질문으로 바꾼다.
+- **진행 중, 말할 때**: 군더더기를 죽이고 골격(목표, 인과, 액션)을 드러낸다.
+- **끝난 뒤, 돌아볼 때**: 기대와 실측의 차이에서 교훈과 결정을 가려내 다음 세션이 읽는 곳에 남긴다.
 
-원칙 하나로 묶으면: **말은 줄이고, 구조는 드러내고, 추측은 질문으로 바꾸고, 판단은 근거로 한다.**
+원칙 하나로 묶으면: **말은 줄이고, 구조는 드러내고, 추측은 질문으로 바꾸고, 판단은 근거로 하고, 배운 것은 파일에 남긴다.**
 
 ## 모드
 
@@ -26,9 +35,11 @@ description: >
 |---|---|---|
 | `/humanism_talk brief` (기본) | 압축 응답 + 3요소 | 지속. 끌 때까지 모든 응답에 적용 |
 | `/humanism_talk grill` | 라운드 심문 | 단발. frontier 가 비면 종료 |
-| `/humanism_talk off` | 해제 | 일반 산문으로 복귀 |
+| `/humanism_talk aar` | 작업 회고와 결정 기록 | 단발. 승인받은 반영이 끝나면 종료 |
+| `/humanism_talk aar decision <주제>` | 회고 없이 결정 하나를 ADR 로 | 단발 |
+| `/humanism_talk off` | `brief` 해제 | 일반 산문으로 복귀 |
 
-인자 없이 부르면 `brief` 를 켠다. 트리거 문구로도 들어온다. "간결하게", "토큰 줄여"는 `brief`, "계획 검증해줘", "캐물어봐"는 `grill`.
+인자 없이 부르면 `brief` 를 켠다. 트리거 문구로도 들어온다. "간결하게", "토큰 줄여"는 `brief`, "계획 검증해줘", "캐물어봐"는 `grill`, "회고하자", "이 결정 기록해", "왜 X 로 했었지"는 `aar`.
 
 ## brief: 압축 응답
 
@@ -111,7 +122,17 @@ AskUserQuestion 을 쓸 수 없는 환경이면 채팅으로 묻되, 질문마�
 
 frontier 가 비면 끝이다. design tree 의 모든 가지를 밟았고, 조용히 가정하고 넘어간 게 없는 상태. 사용자가 공유된 이해에 도달했다고 확인하기 전에는 실행하지 않는다.
 
-## 두 모드를 잇기
+## aar: 작업 회고와 결정 기록
+
+**켤 때 `references/aar.md` 를 읽는다.** 네 질문(무엇을 기대했나, 실제로 무엇이 일어났나, 왜 달랐나, 다음엔 무엇을 하나), 교훈 기준, 결정 임계값, 저장 위치, ADR 양식 규칙, 승인 절차가 거기 있다.
+
+읽기 전에도 지키는 것 셋.
+
+- **기억이 아니라 기록으로 답한다.** 대화의 에러 문자열, 사용자가 정정한 지점, `git log`, 테스트 출력. `brief` 가 켜져 있었다면 마무리 블록의 "가설 X, 실제 Y" 가 1차 근거다.
+- **교훈과 결정을 나눈다.** 다음 세션이 따를 규칙은 교훈이라 `CLAUDE.md`, `SKILL.md`, 메모리로 간다. 대안 중 하나를 고르고 무엇을 감수했는가는 결정이라 `docs/decisions/NNNN-제목.md` 로 간다. 별도 LESSONS 파일은 만들지 않는다.
+- **승인 전에 파일을 고치지 않는다.** 대상 파일과 넣을 문장을 계획으로 보여주고 AskUserQuestion 으로 묻는다. 사용자가 "적용해", "기록해"라고 이미 말한 것만 바로 쓴다.
+
+## 세 모드를 잇기
 
 따로 쓰는 도구가 아니다. 이어지는 지점이 있다.
 
@@ -119,10 +140,19 @@ frontier 가 비면 끝이다. design tree 의 모든 가지를 밟았고, 조�
 
 **추천은 액션과 같은 것이다.** `grill` 의 "(추천)" 선택지는 `brief` 의 액션과 같은 성격이다. 다음에 무엇을 할지 먼저 내놓고 사용자가 뒤집게 두는 것. 두 모드에서 같은 태도를 유지한다.
 
-**`grill` 이 끝나면 `brief` 로 돌아간다.** `brief` 가 켜져 있었다면 심문 세션 동안에도 꺼지지 않는다.
+**`grill` 의 결정은 `aar` 의 ADR 후보다.** 심문에서 사용자가 고른 선택지는 "대안이 있었고 하나를 골랐다"는 결정이다. 작업이 끝나 `aar` 를 돌릴 때 그 선택지 중 되돌리기 어려운 것은 ADR 로 남기고, 심문 끝에 붙인 조기 경보 신호는 ADR 의 "확인" 절에 그대로 들어간다.
+
+**`brief` 의 마무리 블록은 `aar` 의 근거다.** 매 작업의 "가설 X, 실제 Y" 와 재검토 조건이 쌓여 있으면 회고의 둘째, 셋째 질문은 그것을 읽는 일이다. `brief` 없이 진행한 세션의 회고는 git 과 에러 기록만으로 답해야 하므로 추정이 늘어난다.
+
+**`aar` 의 ADR 은 다음 `grill` 의 입력이다.** 다음 계획을 심문할 때 `docs/decisions/` 의 받아들인 결정은 이미 정해진 선행 결정으로 트리에 올린다. 그것과 충돌하는 선택지가 나오면 조용히 덮지 않고 대체 여부를 묻는다.
+
+**`grill` 과 `aar` 이 끝나면 `brief` 로 돌아간다.** `brief` 가 켜져 있었다면 심문이나 회고 동안에도 꺼지지 않는다.
 
 ## 크레딧
 
 - `brief`: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (MIT) 의 압축 모드를 개량. 원본의 6단계 강도를 단일 모드로 고정하고 목표, 인과, 액션 구조를 더했다.
 - `grill`: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) 의 `grilling`. 시작 전 premortem 은 [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) (MIT) 의 `premortem`.
 - `brief` 의 가역성 표시와 재검토 조건: [dvy1987/agent-loom](https://github.com/dvy1987/agent-loom) (MIT) 의 `ooda`.
+- `aar` 의 네 질문, 교훈 기준, 수정 계획과 승인 절차: [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) (MIT). LESSONS.md 와 기록 스크립트는 Claude Code 메모리와 CLAUDE.md 로 대체했다. 유지와 개선을 나누는 관점은 [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) (MIT) 의 `aar`.
+- `aar` 의 ADR 양식과 `docs/decisions/` 관례: [adr/madr](https://github.com/adr/madr) (MIT OR CC0-1.0). 상태 수명주기와 "고치지 않고 대체"는 Michael Nygard 의 [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), 한 줄 요약은 Olaf Zimmermann 의 Y 문장.
+- `aar` 의 ADR 운용 규칙: [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT) 의 결정 신호 찾기와 자동 생성 금지, [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) 의 있는 관례 먼저 따르기, [vercel/ai](https://github.com/vercel/ai) (Apache-2.0) 의 날짜 붙인 덧붙임과 다시 생각할 조건.
