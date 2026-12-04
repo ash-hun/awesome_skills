@@ -6,8 +6,49 @@ Quick validation script for skills - minimal version
 import sys
 import os
 import re
-import yaml
 from pathlib import Path
+
+try:
+    import yaml
+except ImportError:  # neither system nor homebrew python ships PyYAML; frontmatter here is flat
+    yaml = None
+
+
+def _parse_frontmatter(text):
+    """Minimal YAML subset: `key: value`, and `key: >` / `key: |` blocks. Enough for SKILL.md."""
+    result = {}
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = re.match(r'^([A-Za-z0-9_-]+):\s*(.*)$', line)
+        if not m:
+            i += 1
+            continue
+        key, value = m.group(1), m.group(2).strip()
+        if value in (">", "|", ">-", "|-"):
+            block = []
+            i += 1
+            while i < len(lines) and (lines[i].startswith(" ") or lines[i] == ""):
+                block.append(lines[i].strip())
+                i += 1
+            joiner = " " if value.startswith(">") else "\n"
+            result[key] = joiner.join(b for b in block if b)
+            continue
+        if value == "":
+            # nested mapping (metadata:) — collect indented keys as a dict
+            nested = {}
+            i += 1
+            while i < len(lines) and lines[i].startswith(" "):
+                nm = re.match(r'^\s+([A-Za-z0-9_-]+):\s*(.*)$', lines[i])
+                if nm:
+                    nested[nm.group(1)] = nm.group(2).strip().strip('"\'')
+                i += 1
+            result[key] = nested
+            continue
+        result[key] = value.strip('"\'')
+        i += 1
+    return result
 
 def validate_skill(skill_path):
     """Basic validation of a skill"""
@@ -31,15 +72,18 @@ def validate_skill(skill_path):
     frontmatter_text = match.group(1)
 
     # Parse YAML frontmatter
-    try:
-        frontmatter = yaml.safe_load(frontmatter_text)
-        if not isinstance(frontmatter, dict):
-            return False, "Frontmatter must be a YAML dictionary"
-    except yaml.YAMLError as e:
-        return False, f"Invalid YAML in frontmatter: {e}"
+    if yaml is not None:
+        try:
+            frontmatter = yaml.safe_load(frontmatter_text)
+        except yaml.YAMLError as e:
+            return False, f"Invalid YAML in frontmatter: {e}"
+    else:
+        frontmatter = _parse_frontmatter(frontmatter_text)
+    if not isinstance(frontmatter, dict):
+        return False, "Frontmatter must be a YAML dictionary"
 
     # Define allowed properties
-    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility'}
+    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility', 'argument-hint'}
 
     # Check for unexpected properties (excluding nested keys under metadata)
     unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES
@@ -62,13 +106,17 @@ def validate_skill(skill_path):
     name = name.strip()
     if name:
         # Check naming convention (kebab-case: lowercase with hyphens)
-        if not re.match(r'^[a-z0-9-]+$', name):
-            return False, f"Name '{name}' should be kebab-case (lowercase letters, digits, and hyphens only)"
-        if name.startswith('-') or name.endswith('-') or '--' in name:
-            return False, f"Name '{name}' cannot start/end with hyphen or contain consecutive hyphens"
+        # This repo names skills with underscores (dev_principle, research_kit); Claude Code loads them fine.
+        if not re.match(r'^[a-z0-9_-]+$', name):
+            return False, f"Name '{name}' should be lowercase letters, digits, hyphens or underscores"
+        if name[0] in '-_' or name[-1] in '-_' or '--' in name or '__' in name:
+            return False, f"Name '{name}' cannot start/end with a separator or repeat one"
         # Check name length (max 64 characters per spec)
         if len(name) > 64:
             return False, f"Name is too long ({len(name)} characters). Maximum is 64 characters."
+
+        if name != Path(skill_path).resolve().name:
+            return False, f"Name '{name}' does not match directory name '{Path(skill_path).resolve().name}'"
 
     # Extract and validate description
     description = frontmatter.get('description', '')

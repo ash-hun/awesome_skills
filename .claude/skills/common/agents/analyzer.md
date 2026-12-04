@@ -210,7 +210,9 @@ You receive these parameters in your prompt:
 
 ### Step 2: Analyze Per-Assertion Patterns
 
-For each expectation across all runs:
+`scripts/aggregate_benchmark.py` already does the counting: `benchmark.json` carries an `assertions` array with a `category` per assertion (`helps`, `hurts`, `non_discriminating`, `always_fail`, `flaky`) and `notes` that list them. Do not recount. Start from the `hurts` and `always_fail` rows, open the transcripts behind them, and answer the question the script cannot: is the assertion wrong, or is the skill? That sentence is the note worth writing.
+
+For reference, the categories mean:
 - Does it **always pass** in both configurations? (may not differentiate skill value)
 - Does it **always fail** in both configurations? (may be broken or beyond capability)
 - Does it **always pass with skill but fail without**? (skill clearly adds value here)
@@ -271,4 +273,5 @@ Save notes to `{output_path}` as a JSON array of strings:
 - Suggest improvements to the skill (that's for the improvement step, not benchmarking)
 - Make subjective quality judgments ("the output was good/bad")
 - Speculate about causes without evidence
-- Repeat information already in the run_summary aggregates
+- Repeat information already in the run_summary aggregates or in the script-generated `notes`
+- Read a `provisional` reliability as if it were a measurement. With one run per configuration, say "in this run" rather than "the skill does".

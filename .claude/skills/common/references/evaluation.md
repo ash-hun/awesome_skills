@@ -8,7 +8,29 @@
 
 This section is one continuous sequence — don't stop partway through. Do NOT use `/skill-test` or any other testing skill.
 
-Put results in `<skill-name>-workspace/` as a sibling to the skill directory. Within the workspace, organize results by iteration (`iteration-1/`, `iteration-2/`, etc.) and within that, each test case gets a directory (`eval-0/`, `eval-1/`, etc.). Don't create all of this upfront — just create directories as you go.
+Put results in `<skill-name>-workspace/` as a sibling to the skill directory. Within the workspace, organize results by iteration (`iteration-1/`, `iteration-2/`, etc.) and within that, each test case gets a directory named after what it tests (`slop-refactor/`, `survey-light/`), not `eval-0/`. Don't create all of this upfront — just create directories as you go.
+
+```
+<skill>-workspace/
+├── skill-snapshot/                 # the version before this round of edits (baseline for old_skill)
+└── iteration-1/
+    └── slop-refactor/
+        ├── eval_metadata.json      # eval_id, eval_name, prompt, assertions
+        ├── with_skill/
+        │   ├── outputs/            # what the subagent produced
+        │   ├── timing.json
+        │   └── grading.json
+        └── old_skill/              # or without_skill for a brand-new skill
+            ├── outputs/
+            ├── timing.json
+            └── grading.json
+```
+
+`grading.json` sits directly in the configuration directory for a single run. If you repeat a run, put each one in `run-1/`, `run-2/` under the configuration directory instead. The aggregator reads both shapes, so there is no need to copy results into a second `bench-*` tree.
+
+### Step 0: Static check before spending tokens
+
+Run `python scripts/quick_validate.py <skill-path>` first. It checks frontmatter shape, name and description length, and the allowed keys. A run costs ten minutes of subagent time per configuration per eval; a broken frontmatter is a free find. This is the cheap tier that NVIDIA's SkillEvaluator calls Tier 1, kept to the part that applies here.
 
 ### Step 1: Spawn all runs (with-skill AND baseline) in the same turn
 
@@ -21,7 +43,7 @@ Execute this task:
 - Skill path: <path-to-skill>
 - Task: <eval prompt>
 - Input files: <eval files if any, or "none">
-- Save outputs to: <workspace>/iteration-<N>/eval-<ID>/with_skill/outputs/
+- Save outputs to: <workspace>/iteration-<N>/<eval-name>/with_skill/outputs/
 - Outputs to save: <what the user cares about — e.g., "the .docx file", "the final CSV">
 ```
 
@@ -29,7 +51,9 @@ Execute this task:
 - **Creating a new skill**: no skill at all. Same prompt, no skill path, save to `without_skill/outputs/`.
 - **Improving an existing skill**: the old version. Before editing, snapshot the skill (`cp -r <skill-path> <workspace>/skill-snapshot/`), then point the baseline subagent at the snapshot. Save to `old_skill/outputs/`.
 
-Write an `eval_metadata.json` for each test case (assertions can be empty for now). Give each eval a descriptive name based on what it's testing — not just "eval-0". Use this name for the directory too. If this iteration uses new or modified eval prompts, create these files for each new eval directory — don't assume they carry over from previous iterations.
+Write an `eval_metadata.json` for each test case (assertions can be empty for now). `eval_id` should match the `id` in `evals/evals.json` so iterations and the per-eval table line up; `eval_name` is the directory name. If this iteration uses new or modified eval prompts, create these files for each new eval directory — don't assume they carry over from previous iterations.
+
+**How many runs.** One run per configuration per eval is the default, because each run is a full subagent session. One run cannot give a standard deviation, so the aggregator marks the result `provisional` and the delta is a hint, not a measurement. Run two or three (`run-1/`, `run-2/`, ...) when the decision rests on the number: a delta inside ±10 points, a skill the user is about to publish, or an assertion that flips between runs.
 
 ```json
 {
@@ -56,9 +80,12 @@ When each subagent task completes, you receive a notification containing `total_
 {
   "total_tokens": 84852,
   "duration_ms": 23332,
-  "total_duration_seconds": 23.3
+  "total_duration_seconds": 23.3,
+  "model": "claude-fable-5-1"
 }
 ```
+
+`model` is the model the subagent ran on (the session's model unless you overrode it). The aggregator prints it in the benchmark header; a pass rate without the model that produced it cannot be compared with next month's run.
 
 This is the only opportunity to capture this data — it comes through the task notification and isn't persisted elsewhere. Process each notification as it arrives rather than trying to batch them.
 
@@ -70,12 +97,19 @@ Once all runs are done:
 
 2. **Aggregate into benchmark** — run the aggregation script from this skill's directory:
    ```bash
-   python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name>
+   python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name> --model <model-id>
    ```
-   This produces `benchmark.json` and `benchmark.md` with pass_rate, time, and tokens for each configuration, with mean ± stddev and the delta. If generating benchmark.json manually, see `references/schemas.md` for the exact schema the viewer expects.
-Put each with_skill version before its baseline counterpart.
+   This produces `benchmark.json` and `benchmark.md`. What they contain and how to read them:
+   - **Delta = primary − baseline**, always. `with_skill`/`new_skill` is the primary; `without_skill`/`old_skill` is the baseline. The script orders them by role, not alphabetically, so a positive pass-rate delta means the skill helped. Pass-rate delta is in percentage points (`+36pt`).
+   - **Paired evals only.** Summary and delta cover evals that both configurations ran. An eval only one side ran is listed under `unpaired_evals` and excluded. Six baseline evals against two with-skill evals is a different-population difference, not a lift.
+   - **Verdict** uses SkillEvaluator's lift bands: `pass` at +5pt or more, `fail` at −10pt or less, `neutral` between. It is advisory, for the human reading the table.
+   - **Reliability** is `sufficient` only with 2+ runs per configuration per eval and 3+ evals. Otherwise `provisional`, with the reasons listed in `notes`. `stddev` is `null`, not `0`, when there is a single run.
+   - **Per-eval table and assertion table.** Every assertion is classified across configurations: `helps` (passes only with skill), `hurts` (fails only with skill), `non_discriminating` (always passes), `always_fail`, `flaky`. The markdown lists everything except `helps`.
+   - `--baseline-from <workspace>/iteration-<N-1>` reuses baseline runs from the previous iteration for evals that lack one here. Use it when the prompt and assertions did not change; the baseline arm does not move between iterations, and rerunning it costs as much as the with-skill arm. The note in `benchmark.md` records which evals were reused.
 
-3. **Do an analyst pass** — read the benchmark data and surface patterns the aggregate stats might hide. See `agents/analyzer.md` (the "Analyzing Benchmark Results" section) for what to look for — things like assertions that always pass regardless of skill (non-discriminating), high-variance evals (possibly flaky), and time/token tradeoffs.
+   If generating benchmark.json manually, see `references/schemas.md` for the exact schema the viewer expects.
+
+3. **Do an analyst pass** — the script already classifies assertions and flags time/token increases over 30%. Read `notes` and `assertions` in `benchmark.json` first, then add what a script cannot see: read the transcripts for the `hurts` and `always_fail` rows, and say whether the assertion is wrong or the skill is. See `agents/analyzer.md` ("Analyzing Benchmark Results"). Append your notes to the `notes` array; do not restate what is already there.
 
 4. **Launch the viewer** with both qualitative outputs and quantitative data:
    ```bash
@@ -159,7 +193,7 @@ This task is pretty important (we are trying to create billions a year in econom
 After improving the skill:
 
 1. Apply your improvements to the skill
-2. Rerun all test cases into a new `iteration-<N+1>/` directory, including baseline runs. If you're creating a new skill, the baseline is always `without_skill` (no skill) — that stays the same across iterations. If you're improving an existing skill, use your judgment on what makes sense as the baseline: the original version the user came in with, or the previous iteration.
+2. Rerun all test cases into a new `iteration-<N+1>/` directory. If you're creating a new skill, the baseline is always `without_skill` (no skill) — that stays the same across iterations. If you're improving an existing skill, use your judgment on what makes sense as the baseline: the original version the user came in with, or the previous iteration. Baseline runs whose prompt and assertions did not change can be reused with `--baseline-from` instead of rerun; rerun the with-skill arm for every eval, not only the ones that had feedback, or the per-eval table will have unpaired rows.
 3. Launch the reviewer with `--previous-workspace` pointing at the previous iteration
 4. Wait for the user to review and tell you they're done
 5. Read the new feedback, improve again, repeat

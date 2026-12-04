@@ -218,91 +218,112 @@ Wall clock timing for a run. Located at `<run-dir>/timing.json`.
 
 ## benchmark.json
 
-Output from Benchmark mode. Located at `benchmarks/<timestamp>/benchmark.json`.
+Output of `scripts/aggregate_benchmark.py`. Located at `<workspace>/iteration-N/benchmark.json`, with `benchmark.md` beside it.
 
 ```json
 {
   "metadata": {
-    "skill_name": "pdf",
-    "skill_path": "/path/to/pdf",
-    "executor_model": "claude-sonnet-4-20250514",
-    "analyzer_model": "most-capable-model",
-    "timestamp": "2026-01-15T10:30:00Z",
-    "evals_run": [1, 2, 3],
-    "runs_per_configuration": 3
+    "skill_name": "dev_principle",
+    "skill_path": "",
+    "executor_model": "claude-fable-5-1",
+    "analyzer_model": "scripts/aggregate_benchmark.py",
+    "timestamp": "2026-12-04T03:53:05Z",
+    "evals_run": [3, 5],
+    "runs_per_configuration": 1,
+    "primary": "with_skill",
+    "baseline": "old_skill",
+    "reliability": {
+      "status": "provisional",
+      "runs_per_eval": {"with_skill": {"3": 1, "5": 1}, "old_skill": {"3": 1, "5": 1}},
+      "min_runs_per_eval": 1,
+      "evals": 2,
+      "reasons": ["구성별 실행이 eval 당 최소 1회. ...", "eval 이 2개. ..."]
+    }
   },
 
   "runs": [
     {
-      "eval_id": 1,
-      "eval_name": "Ocean",
+      "eval_id": 5,
+      "eval_name": "slop-refactor",
       "configuration": "with_skill",
       "run_number": 1,
       "result": {
-        "pass_rate": 0.85,
-        "passed": 6,
-        "failed": 1,
-        "total": 7,
-        "time_seconds": 42.5,
-        "tokens": 3800,
-        "tool_calls": 18,
-        "errors": 0
+        "pass_rate": 0.91, "passed": 10, "failed": 1, "total": 11,
+        "time_seconds": 563.8, "tokens": 132007, "tool_calls": 0, "errors": 0
       },
       "expectations": [
         {"text": "...", "passed": true, "evidence": "..."}
       ],
-      "notes": [
-        "Used 2023 data, may be stale",
-        "Fell back to text overlay for non-fillable fields"
-      ]
+      "notes": [],
+      "reused_from": "<previous iteration dir, only when --baseline-from supplied this run>"
     }
   ],
 
   "run_summary": {
     "with_skill": {
-      "pass_rate": {"mean": 0.85, "stddev": 0.05, "min": 0.80, "max": 0.90},
-      "time_seconds": {"mean": 45.0, "stddev": 12.0, "min": 32.0, "max": 58.0},
-      "tokens": {"mean": 3800, "stddev": 400, "min": 3200, "max": 4100}
+      "pass_rate": {"mean": 0.91, "stddev": null, "min": 0.91, "max": 0.91, "n": 1},
+      "time_seconds": {"mean": 563.8, "stddev": null, "min": 563.8, "max": 563.8, "n": 1},
+      "tokens": {"mean": 132007, "stddev": null, "min": 132007, "max": 132007, "n": 1}
     },
-    "without_skill": {
-      "pass_rate": {"mean": 0.35, "stddev": 0.08, "min": 0.28, "max": 0.45},
-      "time_seconds": {"mean": 32.0, "stddev": 8.0, "min": 24.0, "max": 42.0},
-      "tokens": {"mean": 2100, "stddev": 300, "min": 1800, "max": 2500}
-    },
+    "old_skill": { "...": "same shape" },
     "delta": {
-      "pass_rate": "+0.50",
-      "time_seconds": "+13.0",
-      "tokens": "+1700"
-    }
+      "pass_rate": "+36pt",
+      "pass_rate_value": 0.36,
+      "time_seconds": "-68.4",
+      "tokens": "+9114"
+    },
+    "delta_definition": "with_skill - old_skill, 양쪽 모두 돌린 eval 2개 기준. ...",
+    "paired_evals": [3, 5],
+    "unpaired_evals": [],
+    "verdict": "pass"
   },
 
+  "per_eval": [
+    {
+      "eval_id": 5,
+      "eval_name": "slop-refactor",
+      "configurations": {"with_skill": {"pass_rate": {"...": "stats"}}, "old_skill": {"...": "stats"}},
+      "delta": {"pass_rate": "+36pt", "pass_rate_value": 0.36, "time_seconds": "-68.4", "tokens": "+9114"}
+    }
+  ],
+
+  "assertions": [
+    {
+      "eval_id": 5,
+      "eval_name": "slop-refactor",
+      "text": "정규식으로 JSON 에서 title 을 뽑는 코드를 report 의 필드 접근으로 바꾼다",
+      "arms": {"with_skill": {"passed": 0, "runs": 1}, "old_skill": {"passed": 0, "runs": 1}},
+      "primary_pass_rate": 0.0,
+      "baseline_pass_rate": 0.0,
+      "category": "always_fail"
+    }
+  ],
+
   "notes": [
-    "Assertion 'Output is a PDF file' passes 100% in both configurations - may not differentiate skill value",
-    "Eval 3 shows high variance (50% ± 40%) - may be flaky or model-dependent",
-    "Without-skill runs consistently fail on table extraction expectations",
-    "Skill adds 13s average execution time but improves pass rate by 50%"
+    "구성별 실행이 eval 당 최소 1회. 표준편차를 계산할 수 없고 delta 는 참고용이다.",
+    "판정 pass: pass rate delta +36pt (기준: +5pt 이상 pass, -10pt 이하 fail, 사이는 neutral). 단일 실행 기반이므로 추정.",
+    "양쪽 다 항상 실패하는 기준 1개. 기준이 잘못됐거나 모델 능력 밖: [5] 정규식으로 JSON 에서 title 을 뽑는 코드를 ..."
   ]
 }
 ```
 
 **Fields:**
-- `metadata`: Information about the benchmark run
-  - `skill_name`: Name of the skill
-  - `timestamp`: When the benchmark was run
-  - `evals_run`: List of eval names or IDs
-  - `runs_per_configuration`: Number of runs per config (e.g. 3)
-- `runs[]`: Individual run results
-  - `eval_id`: Numeric eval identifier
-  - `eval_name`: Human-readable eval name (used as section header in the viewer)
-  - `configuration`: Must be `"with_skill"` or `"without_skill"` (the viewer uses this exact string for grouping and color coding)
-  - `run_number`: Integer run number (1, 2, 3...)
-  - `result`: Nested object with `pass_rate`, `passed`, `total`, `time_seconds`, `tokens`, `errors`
-- `run_summary`: Statistical aggregates per configuration
-  - `with_skill` / `without_skill`: Each contains `pass_rate`, `time_seconds`, `tokens` objects with `mean` and `stddev` fields
-  - `delta`: Difference strings like `"+0.50"`, `"+13.0"`, `"+1700"`
-- `notes`: Freeform observations from the analyzer
+- `metadata`
+  - `executor_model`: from `--model`, else the `model` field of the runs' `timing.json`, else `"unknown"` with a warning. Never a placeholder.
+  - `runs_per_configuration`: the largest number of runs any configuration has for one eval. Derived, not assumed.
+  - `primary` / `baseline`: which configuration is which. `without_skill`, `old_skill`, `baseline` are baselines; anything else is primary.
+  - `reliability.status`: `sufficient` needs 2+ runs per configuration per eval and 3+ evals; otherwise `provisional` with `reasons`.
+- `runs[]`: one entry per run. `configuration` is the directory name; the viewer colors `without_skill` and `old_skill` as baselines. `reused_from` appears only on baseline runs pulled in with `--baseline-from`.
+- `run_summary`
+  - Per-configuration stats over **paired evals only**. `stddev` is `null` when `n` is 1.
+  - `delta`: primary minus baseline. `pass_rate` is a percentage-point string (`"+36pt"`); `pass_rate_value` is the raw fraction for code. Positive means the skill helped.
+  - `paired_evals` / `unpaired_evals`: which evals entered the comparison and which were excluded for lacking a counterpart.
+  - `verdict`: `pass` (≥ +0.05), `neutral`, `fail` (≤ −0.10), or `no_baseline`. Advisory.
+- `per_eval[]`: the same comparison per eval.
+- `assertions[]`: each assertion text within an eval, with pass counts per arm and a `category`: `helps`, `hurts`, `non_discriminating`, `always_fail`, `flaky`, `unknown`.
+- `notes`: reliability reasons, verdict line, time/token increases over 30%, evals where the skill hurt, and assertion lists by category (five names then a count). The analyst pass appends to this array.
 
-**Important:** The viewer reads these field names exactly. Using `config` instead of `configuration`, or putting `pass_rate` at the top level of a run instead of nested under `result`, will cause the viewer to show empty/zero values. Always reference this schema when generating benchmark.json manually.
+**Important:** The viewer reads `runs[].configuration`, `runs[].result.*`, `run_summary.<config>.{pass_rate,time_seconds,tokens}.{mean,stddev,n}`, `run_summary.delta`, `run_summary.verdict`, `run_summary.delta_definition`, `metadata.executor_model`, `metadata.reliability.status` and `notes`. Keep those names when editing by hand.
 
 ---
 

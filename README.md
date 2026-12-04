@@ -107,7 +107,7 @@ awesome-skills brief on
 | 모드 | 하는 일 |
 |---|---|
 | `create` | 의도 파악, 인터뷰, `SKILL.md` 초안, 테스트 케이스 작성 |
-| `eval` | 테스트 실행, 채점, 브라우저 뷰어로 사람 리뷰, 개선 루프 |
+| `eval` | 테스트 실행, 채점, 브라우저 뷰어로 사람 리뷰, 개선 루프. 벤치마크는 양쪽 다 돌린 eval 만 짝지어 비교하고 delta 는 항상 스킬 쪽 빼기 기준선, 단일 실행이면 `provisional` 로 표시 |
 | `describe` | 트리거 평가 쿼리를 만들어 `description` 을 최적화 |
 | `docs` | 이 README 의 카탈로그 구간을 갱신 |
 

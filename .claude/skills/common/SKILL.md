@@ -4,7 +4,7 @@ description: >
   이 저장소의 스킬 자체를 만들고, 검증하고, 문서화하는 메타 스킬. SKILL.md 를 새로
   쓰거나, 기존 스킬의 본문이나 description 을 고치거나, 테스트 케이스로 스킬 성능을
   측정하거나, README 의 스킬 카탈로그를 갱신할 때 사용한다. 다루는 대상이
-  `.claude/skills/<name>/SKILL.md` 일 때만 해당한다 — 일반 코드 작성, 일반 문서 작성,
+  `.claude/skills/*/SKILL.md` 일 때만 해당한다 — 일반 코드 작성, 일반 문서 작성,
   리서치에는 쓰지 않는다. Use when the user says "스킬 만들어줘", "스킬 고쳐줘",
   "스킬 평가해줘", "트리거가 잘 안 잡혀", "README 최신화", "스킬 목록 정리해줘",
   "create a skill", "improve this skill", "run evals on this skill", "optimize the
@@ -57,7 +57,7 @@ license: MIT
 - 스크립트·템플릿·참조 문서를 같이 쓰면 스킬 디렉토리 안에 두고 상대 경로로 참조한다. 저장소 바깥 경로에 의존하면 전역 설치가 깨진다.
 - 외부에서 가져온 스킬은 원저작자와 라이선스를 남긴다. `LICENSE.txt` 를 함께 받았으면 그대로 둔다.
 - **기존 스킬을 고칠 때는 이름을 보존한다.** 디렉토리 이름과 frontmatter 의 `name` 을 그대로 쓴다. `research-helper` 를 고쳐서 `research-helper-v2` 를 만들지 않는다 — 이름이 바뀌면 그건 수정이 아니라 새 스킬이고, 전역 설치에서는 둘이 같이 트리거를 두고 경쟁한다.
-- 이 저장소는 전역 설치의 원본이다. `~/.claude/skills/<name>` 은 여기를 가리키는 심볼릭 링크이므로, 여기서 고치면 전역에 바로 반영된다.
+- 이 저장소는 전역 설치의 원본이다. `~/.claude/skills/<name>` 은 `~/.awesome-skills/` 에 있는 설치용 클론을 가리키는 심볼릭 링크다. 작업 저장소에서 고친 내용은 커밋, 푸시 뒤 `awesome-skills update` 를 돌려야 전역에 반영된다. 설치용 클론을 직접 고치면 작업 저장소와 갈라진다.
 
 ## 참조 파일
 

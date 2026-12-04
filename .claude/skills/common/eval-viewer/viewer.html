@@ -1132,17 +1132,26 @@
       if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
       if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
       html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      if (metadata.executor_model) html += " &mdash; model " + escapeHtml(metadata.executor_model);
+      if (metadata.reliability && metadata.reliability.status) html += " &mdash; reliability: " + escapeHtml(metadata.reliability.status);
+      if (summary.verdict) html += " &mdash; verdict: " + escapeHtml(summary.verdict);
       html += "</p>";
+      if (summary.delta_definition) {
+        html += "<p style='color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;'>Delta = " + escapeHtml(summary.delta_definition) + "</p>";
+      }
 
       // Summary table
       html += '<table class="benchmark-table">';
 
       function fmtStat(stat, pct) {
-        if (!stat) return "—";
+        if (!stat || stat.n === 0) return "—";
         const suffix = pct ? "%" : "";
         const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const n = stat.n != null ? " (n=" + stat.n + ")" : "";
+        // stddev is null when a configuration has a single run; 0 would overstate certainty
+        if (stat.stddev == null) return m + suffix + n;
         const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
-        return m + suffix + " ± " + s + suffix;
+        return m + suffix + " ± " + s + suffix + n;
       }
 
       function deltaClass(val) {
@@ -1154,7 +1163,8 @@
       }
 
       // Discover config names dynamically (everything except "delta")
-      const configs = Object.keys(summary).filter(k => k !== "delta");
+      // run_summary also carries delta, delta_definition and verdict; configs are the entries with stats
+      const configs = Object.keys(summary).filter(k => summary[k] && typeof summary[k] === "object" && summary[k].pass_rate);
       const configA = configs[0] || "config_a";
       const configB = configs[1] || "config_b";
       const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
