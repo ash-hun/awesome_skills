@@ -2,21 +2,26 @@
 
 사람과 주고받는 대화의 규율. 말할 때와 물을 때를 같은 원칙으로 다룬다. **말은 줄이고, 구조는 드러내고, 추측은 질문으로 바꾸고, 판단은 근거로 한다.**
 
-두 개의 모드로 이루어져 있다.
+세 모드가 작업의 세 시점을 덮는다.
 
-| 모드 | 방향 | 성격 |
+| 모드 | 시점 | 성격 |
 |---|---|---|
-| `brief` | 내가 말할 때 | 지속. 끌 때까지 모든 응답에 적용 |
-| `grill` | 내가 물을 때 | 단발. 물을 게 없어지면 종료 |
+| `grill` | 시작 전, 내가 물을 때 | 단발. 물을 게 없어지면 종료 |
+| `brief` | 진행 중, 내가 말할 때 | 지속. 끌 때까지 모든 응답에 적용 |
+| `aar` | 끝난 뒤, 돌아볼 때 | 단발. 승인받은 반영이 끝나면 종료 |
 
 ## 호출
 
 ```
-/humanism_talk          # brief 켜기 (기본)
-/humanism_talk brief    # 동일
-/humanism_talk grill    # 심문 세션 시작
-/humanism_talk off      # 해제. "stop caveman", "normal mode" 도 동일
+/humanism_talk                        # brief 켜기 (기본)
+/humanism_talk brief                  # 동일
+/humanism_talk grill                  # 심문 세션 시작
+/humanism_talk aar                    # 방금 끝난 작업 회고. 교훈과 결정을 가려낸다
+/humanism_talk aar decision <주제>    # 회고 없이 결정 하나를 ADR 로 기록
+/humanism_talk off                    # brief 해제. "stop caveman", "normal mode" 도 동일
 ```
+
+"회고하자", "이번 세션 돌아보자", "같은 실수 안 하게 해줘", "이 결정 기록해", "왜 X 로 했었지"는 `aar` 로 켜진다. 요청에 "바로 적용해"가 있으면 승인 질문 없이 반영한다.
 
 `brief` 는 강도 인자를 받지 않는다. `lite`, `full`, `ultra` 같은 값이 들어와도 단일 모드로 동작한다.
 
@@ -112,20 +117,44 @@
 
 AskUserQuestion 이 없는 환경에서는 채팅으로 묻되 번호와 이모지 없이 결정 이름, 질문, `추천:` 한 줄로 쓴다.
 
-## 두 모드는 이어져 있다
+## aar: 작업 회고와 결정 기록
+
+끝난 작업을 After Action Review 네 질문으로 돌아본다: 무엇을 기대했나, 실제로 무엇이 일어났나, 왜 달랐나, 다음엔 무엇을 하나. 기억이 아니라 대화 기록, 에러, git 이력을 근거로 쓴다.
+
+나온 것을 둘로 나눈다.
+
+| | 교훈 | 결정 |
+|---|---|---|
+| 무엇 | 다음 세션이 따를 규칙 | 대안 중 하나를 고르고 무엇을 감수했는가 |
+| 기준 | 특정 도구, 명령, 숫자, 파일, 조건이 있다. 0개에서 3개 | 되돌리기 비용, 실제 대안, 앞으로의 영향 셋 다 |
+| 가는 곳 | 프로젝트 `CLAUDE.md`, 스킬의 `SKILL.md`, Claude Code 메모리 | `docs/decisions/NNNN-제목.md` 와 색인 |
+| 바뀌면 | 기존 항목을 고친다 | 고치지 않고 새 번호로 대체한다 |
+
+별도 LESSONS 파일을 만들지 않는다. ADR 은 대안에 "지금대로 둔다"를 넣고, 나쁜 결과와 다시 생각할 조건을 반드시 쓴다. 저장소에 `docs/adr/` 같은 관례가 있으면 그쪽을 따르고 번호를 이어 붙인다. `CLAUDE.md` 에는 결정 기록 위치를 가리키는 한 줄만 둔다. 양식은 [`assets/adr-template.md`](./assets/adr-template.md).
+
+대상 파일과 넣을 문장을 계획으로 보여주고 승인받은 뒤에만 고친다. 사용자가 "기록해"라고 명시한 결정만 ADR 을 바로 쓴다.
+
+범위 밖: 프로덕션 장애의 공식 포스트모템, 코드 리뷰, 아직 정하지 않은 안의 RFC.
+
+## 세 모드는 이어져 있다
 
 `brief` 의 인과 라인에 "미확인"이나 "추정"이 쌓이면 그건 곧 `grill` 의 질문 후보다. 추정 위에 액션을 세우기 부담스러운 규모라면 심문 라운드로 넘어가자고 제안한다.
 
 반대로 `grill` 의 추천 답안은 `brief` 의 액션과 같은 성격이다. 다음에 할 일을 먼저 내놓고 사용자가 뒤집게 두는 것.
+
+`grill` 에서 고른 선택지는 `aar` 의 ADR 후보다. `brief` 의 마무리 블록 "가설 X, 실제 Y" 는 `aar` 의 1차 근거다. `aar` 가 남긴 ADR 의 "확인" 절은 다음 회고의 첫 질문이자 다음 `grill` 의 선행 결정이다.
 
 ## 크레딧
 
 - `brief`: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (MIT). 원본의 6단계 강도를 단일 모드로 고정하고, 목표, 인과, 액션 구조를 더했다.
 - `grill`: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). premortem 은 [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) (MIT).
 - `brief` 의 가역성 표시와 재검토 조건: [dvy1987/agent-loom](https://github.com/dvy1987/agent-loom) (MIT) 의 `ooda`.
+- `aar`: [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) (MIT), [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) (MIT). ADR 은 [adr/madr](https://github.com/adr/madr) (MIT OR CC0-1.0), Michael Nygard 의 원 양식, Olaf Zimmermann 의 Y 문장, 그리고 [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT), [vercel/ai](https://github.com/vercel/ai) (Apache-2.0) 의 ADR 스킬.
 
 ## 참고
 
 - [`SKILL.md`](./SKILL.md): 모델이 읽는 지시문
 - [`references/brief.md`](./references/brief.md): 압축 규칙 전문
 - [`references/writing_style.md`](./references/writing_style.md): 한국어 문체 사전과 검수 절차
+- [`references/aar.md`](./references/aar.md): 회고와 결정 기록 절차 전문
+- [`assets/adr-template.md`](./assets/adr-template.md): ADR 양식과 색인 양식

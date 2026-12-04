@@ -1,23 +1,9 @@
----
-name: aar
-description: >
-  끝난 작업이나 세션을 After Action Review 네 질문(무엇을 기대했나, 실제로 무엇이 일어났나,
-  왜 달랐나, 다음엔 무엇을 하나)으로 돌아보고, 검증 가능한 교훈을 다음 세션이 실제로 읽는
-  파일(CLAUDE.md, SKILL.md, Claude Code 메모리)에 반영하고, 작업 중 내린 되돌리기 어려운
-  결정은 ADR(Architecture Decision Record)로 docs/decisions/ 에 남기는 회고 스킬. 모든 수정은
-  대상 파일과 넣을 문장을 제시하고 승인받은 뒤에만 한다. Use when the user says "회고하자",
-  "회고해줘", "AAR", "aar 돌려", "이번 세션 돌아보자", "뭐 배웠어", "왜 이렇게 꼬였는지
-  정리해줘", "같은 실수 안 하게 해줘", "교훈 남겨", "이 결정 기록해", "ADR", "왜 이렇게
-  했는지 남겨", "왜 X 로 했었지", "after action review", "retro this session", "what did we
-  learn", "lessons learned", "record this decision", "ADR this", "why did we choose", "apply
-  the fix", or invokes /aar. 작업이 시행착오나 실패 끝에 마무리됐고 사용자가 원인이나 재발
-  방지를 묻거나, 프레임워크, DB, 구조, 도구를 고르는 트레이드오프를 이야기하면 "회고",
-  "결정"이라는 말이 없어도 이 스킬을 켠다. 프로덕션 장애의 공식 포스트모템, 코드 리뷰,
-  아직 정하지 않은 안을 토론하는 RFC 에는 쓰지 않는다.
-argument-hint: "[decision <주제>]"
----
 
-# AAR: 작업 회고와 결정 기록
+# aar: 작업 회고와 결정 기록
+
+`humanism_talk` 스킬의 참조 문서. `aar` 모드를 켤 때 읽는다. 단발 모드라 회고 한 번에 한 번 읽는다.
+
+---
 
 미 육군의 After Action Review를 에이전트의 작업 세션에 적용한다. 같은 네 질문을 묻고, 답에서 교훈과 결정을 가려내고, 둘이 다음 세션에 실제로 읽히게 만든다.
 
@@ -38,8 +24,8 @@ argument-hint: "[decision <주제>]"
 
 | 인자 | 하는 일 |
 |---|---|
-| 없음 | 방금 끝난 작업을 네 질문으로 회고. 교훈과 결정을 함께 가려낸다 |
-| `decision <주제>` | 회고 없이 결정 하나를 ADR 로 기록. "이 결정 기록해", "ADR this" |
+| `aar` | 방금 끝난 작업을 네 질문으로 회고. 교훈과 결정을 함께 가려낸다 |
+| `aar decision <주제>` | 회고 없이 결정 하나를 ADR 로 기록. "이 결정 기록해", "ADR this" |
 
 "왜 X 로 했었지?" 같은 질문은 쓰기가 아니라 읽기다. `docs/decisions/` 의 색인을 먼저 읽고 해당 기록으로 답한다. 기록이 없으면 없다고 말하고, git log 와 코드에서 추정한 이유는 추정이라고 표시한다.
 
@@ -56,7 +42,7 @@ argument-hint: "[decision <주제>]"
 
 ### 근거를 모은다
 
-기억이 아니라 기록으로 답한다. 대화에서 실패한 도구 호출과 에러 문자열, 사용자가 정정한 지점, `git log`와 `git diff`, 테스트 출력을 본다. `humanism_talk` 의 `brief` 가 켜져 있었다면 마무리 블록의 "가설 X, 실제 Y"가 둘째, 셋째 질문의 1차 근거다.
+기억이 아니라 기록으로 답한다. 대화에서 실패한 도구 호출과 에러 문자열, 사용자가 정정한 지점, `git log`와 `git diff`, 테스트 출력을 본다. `brief` 가 켜져 있었다면 마무리 블록의 "가설 X, 실제 Y"가 둘째, 셋째 질문의 1차 근거다.
 
 근거로 확인한 것과 추정한 것을 구분한다. 셋째 질문에 확인된 메커니즘이 없으면 "원인 미확인"이라 쓰고, 확인 방법을 넷째 질문에 둔다. 그럴듯한 원인을 지어내면 틀린 교훈이 다음 세션에 고정된다.
 
@@ -188,14 +174,3 @@ ADR 은 다음 세션이 자동으로 읽는 파일이 아니다. 그래서 두 
 ## 참조 파일
 
 - `assets/adr-template.md`: ADR 양식과 색인 양식
-
-## 크레딧
-
-- [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) (MIT): 네 질문, 교훈 기준, 수정 계획과 승인 절차. LESSONS.md와 기록 스크립트는 Claude Code 메모리와 CLAUDE.md로 대체했다.
-- [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) (MIT) 의 `aar`: 유지와 개선을 나누는 관점.
-- [adr/madr](https://github.com/adr/madr) (MIT OR CC0-1.0): 양식의 절 구성(맥락과 문제, 고려한 대안, 결정 결과, 좋은/나쁜 결과, 확인, 추가 정보), `docs/decisions/NNNN-제목.md` 관례.
-- Michael Nygard, [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions): 상태 수명주기, 번호는 재사용하지 않는다, 고치지 않고 대체한다.
-- Olaf Zimmermann 의 Y 문장: 결정 한 줄 요약과 "감수하는 것" 자리.
-- [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT) `architecture-decision-records`: 대화 속 결정 신호 찾기, 자동 생성 금지, 맥락 10줄 제한, 뒤늦은 기록 표시.
-- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) `documentation-and-adrs`: 있는 관례를 먼저 따르고 번호를 이어 붙인다.
-- [vercel/ai](https://github.com/vercel/ai) (Apache-2.0) `adr-skill`: 날짜 붙인 덧붙임, "다시 생각할 조건", 대안을 지어내지 않는다.
