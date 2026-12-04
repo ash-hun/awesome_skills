@@ -91,7 +91,7 @@ awesome-skills brief on
 | [`common`](.claude/skills/common/SKILL.md) | `/common [create\|eval\|describe\|docs]` | 스킬 자체를 만들고 검증하고 문서화하는 메타 스킬 | [anthropics/skills](https://github.com/anthropics/skills) + 이 저장소 |
 | [`humanism_talk`](.claude/skills/humanism_talk/SKILL.md) | `/humanism_talk [brief\|grill\|off]` | 대화 규율. 응답을 압축하고, 계획을 라운드로 캐묻는다 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) + [mattpocock/skills](https://github.com/mattpocock/skills) |
 | [`dev_principle`](.claude/skills/dev_principle/SKILL.md) | `/dev_principle [refactor\|review\|audit\|debt\|docs\|handoff]` | 절대 개발 원칙. 기획, 아키텍처, 구현 순서와 코드, 테스트, 문서, 보안 규칙을 강제하고 리팩토링 모드를 포함한다 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) + [mattpocock/skills](https://github.com/mattpocock/skills) + [CodeGuard](https://github.com/cosai-oasis/project-codeguard) + [agamm/claude-code-owasp](https://github.com/agamm/claude-code-owasp) + 이 저장소 |
-| [`aar`](.claude/skills/aar/SKILL.md) | `/aar` | 끝난 작업을 네 질문으로 회고하고, 교훈을 다음 세션이 읽는 파일에 반영한다 | [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) + [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) |
+| [`aar`](.claude/skills/aar/SKILL.md) | `/aar [decision <주제>]` | 끝난 작업을 네 질문으로 회고하고, 교훈은 다음 세션이 읽는 파일에, 되돌리기 어려운 결정은 ADR 로 남긴다 | [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) + [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) + [adr/madr](https://github.com/adr/madr) + ADR 스킬 3종 |
 | [`msg_check`](.claude/skills/msg_check/SKILL.md) | `/msg_check` | 커밋, PR, 진행 보고 문안을 네 기준으로 검수하고 수정안을 낸다 | 이 저장소 |
 | [`research_kit`](.claude/skills/research_kit/SKILL.md) | `/research_kit` | 가설 하나를 조사, 설계, 검증, 평가, 판단 다섯 단계로 확인하고 고정 템플릿의 실험 보고서를 낸다 | 이 저장소 + Anthropic `deep-research` |
 
@@ -145,11 +145,18 @@ awesome-skills brief on
 
 끝난 작업이나 세션을 After Action Review 네 질문(무엇을 기대했나, 실제로 무엇이 일어났나, 왜 달랐나, 다음엔 무엇을 하나)으로 돌아본다. 대화 기록, 에러, git 이력을 근거로 쓴다.
 
-특정 도구, 명령, 파일, 조건이 들어간 교훈만 남기고, 다음 세션이 같은 실수를 반복할 교훈은 수정 계획으로 만든다. 반영 대상은 프로젝트 `CLAUDE.md`, 해당 스킬의 `SKILL.md`, Claude Code 메모리 중 범위에 맞는 곳이다. 별도 LESSONS 파일은 만들지 않는다. 대상 파일과 넣을 문장을 제시하고 승인받은 뒤에만 고친다.
+회고에서 나오는 것을 교훈과 결정으로 나눈다. 교훈은 다음 세션이 따를 규칙이다. 특정 도구, 명령, 파일, 조건이 들어간 것만 남기고, 프로젝트 `CLAUDE.md`, 해당 스킬의 `SKILL.md`, Claude Code 메모리 중 범위에 맞는 곳에 넣는다. 별도 LESSONS 파일은 만들지 않는다. 결정은 대안 중 하나를 고르고 무엇을 감수했는가다. 되돌리기 비용이 있고 실제 대안이 있었던 것만 ADR(Architecture Decision Record)로 `docs/decisions/NNNN-제목.md` 에 남긴다. 대안에 "지금대로 둔다"를 넣고, 나쁜 결과와 다시 생각할 조건을 반드시 쓰고, 받아들인 기록은 고치지 않고 새 번호로 대체한다. ADR 의 "확인" 절이 다음 회고의 첫 질문이 되어 둘이 한 고리로 닫힌다.
 
-범위 밖: 프로덕션 장애의 공식 포스트모템 문서, 코드 리뷰.
+| 모드 | 하는 일 |
+|---|---|
+| 없음 | 네 질문 회고. 교훈과 결정을 함께 가려낸다 |
+| `decision <주제>` | 회고 없이 결정 하나를 ADR 로 기록 |
 
-부속: `evals/`.
+대상 파일과 넣을 문장을 제시하고 승인받은 뒤에만 고친다. 사용자가 "기록해"라고 명시한 결정만 ADR 을 바로 쓴다.
+
+범위 밖: 프로덕션 장애의 공식 포스트모템 문서, 코드 리뷰, 아직 정하지 않은 안의 RFC.
+
+부속: `assets/` 1개(ADR 양식), `evals/`.
 
 </details>
 
@@ -236,7 +243,7 @@ awesome_skills/
     └── skills/
         ├── common/                # SKILL.md + references(5) + agents(3) + scripts(9) + assets(1) + eval-viewer
         ├── humanism_talk/         # SKILL.md + references(2) + README.md
-        ├── aar/                   # SKILL.md + README.md + evals
+        ├── aar/                   # SKILL.md + README.md + assets(1) + evals
         ├── dev_principle/         # SKILL.md + references(16) + assets(6) + evals
         ├── msg_check/             # SKILL.md + references(4) + evals
         └── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
@@ -265,6 +272,10 @@ awesome_skills/
 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | MIT | `humanism_talk` 의 `brief` |
 | [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) | MIT | `aar` 의 네 질문, 교훈 기준, 수정 계획 절차. 기록 스크립트는 옮기지 않음 |
 | [neurofoo/agent-skills](https://github.com/neurofoo/agent-skills) | MIT | `aar` 의 유지와 개선 구분, `humanism_talk` 의 `grill` premortem |
+| [adr/madr](https://github.com/adr/madr) | MIT OR CC0-1.0 | `aar` 의 ADR 양식 절 구성과 `docs/decisions/` 관례. Michael Nygard 의 원 양식과 Olaf Zimmermann 의 Y 문장도 참고 |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) `architecture-decision-records` | MIT | `aar` 의 대화 속 결정 신호 찾기, 자동 생성 금지, 맥락 10줄 제한 |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) `documentation-and-adrs` | MIT | `aar` 의 있는 관례 먼저 따르기 |
+| [vercel/ai](https://github.com/vercel/ai) `adr-skill` | Apache-2.0 | `aar` 의 날짜 붙인 덧붙임, 다시 생각할 조건, 대안을 지어내지 않기 |
 | [dvy1987/agent-loom](https://github.com/dvy1987/agent-loom) `ooda` | MIT | `humanism_talk` 의 `brief` 가역성 표시와 재검토 조건 |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `humanism_talk` 의 `grill`, `dev_principle` 의 `handoff` |
 | [cosai-oasis/project-codeguard](https://github.com/cosai-oasis/project-codeguard) | CC-BY-4.0 | `dev_principle` 의 보안 점검표 |
