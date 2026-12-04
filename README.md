@@ -131,6 +131,8 @@ awesome-skills brief on
 
 함께 강제하는 태도는 셋이다. 물은 만큼만 답한다. 근거 없이 동의하지 않는다. 긴 대시, 가운뎃점, 지어낸 식별자 같은 말버릇을 쓰지 않는다. 여기에 더해 사용자 메시지의 형태(수정, 승인, 지시어)를 지시로 읽고, 이름을 짓지 않고 가리키며, 다른 프로젝트에 옮겨도 말이 되는 문장을 쓰지 않는다. 부정어, 숫자, 코드, 사용자의 언어는 압축하지 않는다.
 
+여러 단계나 여러 주체가 얽힌 작업은 단계별 책임, 입출력 계약, 블랙박스, 느슨한 결합 순으로 나눠 다루고, 확인되지 않은 전제는 `[가정]`으로 표시한다. 계약 정의와 대역 기반 병렬 작업의 절차는 `references/blackbox_contract.md` 에 있다.
+
 한국어 문장은 번역투, 형식명사 종결, AI 상투구, 비유 직역, 거친 구어 동사를 피한다. 문서나 PR 본문을 쓸 때는 표현 사전과 grep 점검 절차(`references/writing_style.md`)를 따른다.
 
 **`grill`** (단발): 먼저 premortem 으로 계획이 실패했다고 가정하고 원인을 찾아, 아직 내리지 않은 결정을 드러낸다. 그다음 계획과 설계를 design tree 로 매핑하고, 지금 물을 수 있는 질문을 한 라운드에 모아 AskUserQuestion 으로 묻는다. 첫 선택지가 추천 답안이다. 사용자가 합의를 확인하기 전까지 실행하지 않는다.
@@ -229,7 +231,7 @@ awesome_skills/
     ├── settings.json              # 마켓플레이스, 플러그인 활성화
     └── skills/
         ├── common/                # SKILL.md + references(5) + agents(3) + scripts(9) + assets(1) + eval-viewer
-        ├── humanism_talk/         # SKILL.md + references(3) + assets(1) + evals + README.md
+        ├── humanism_talk/         # SKILL.md + references(4) + assets(1) + evals + README.md
         ├── dev_principle/         # SKILL.md + references(16) + assets(6) + evals
         ├── msg_check/             # SKILL.md + references(4) + evals
         └── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals

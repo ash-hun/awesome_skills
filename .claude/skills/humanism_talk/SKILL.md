@@ -3,19 +3,20 @@ name: humanism_talk
 description: >
   사람과 주고받는 대화의 규율. 세 모드가 작업의 세 시점을 덮는다. `brief` 는 응답을 압축하고
   모든 지시문을 목표, 인과, 액션 세 요소로 분해해 보여주는 지속 모드다. 물은 만큼만 답하고,
-  근거 없이 동의하지 않고, 긴 대시나 지어낸 식별자 같은 모델 말버릇을 쓰지 않는다.
-  `grill` 은 시작 전에 계획이 실패했다고 가정하는 premortem 으로 숨은 결정을 찾고 design tree 로
-  매핑해 라운드 단위로 AskUserQuestion 으로 캐묻는 단발 모드다. `aar` 는 끝난 뒤 After Action
-  Review 네 질문으로 돌아보고 교훈은 CLAUDE.md, SKILL.md, 메모리에, 되돌리기 어려운 결정은
-  ADR 로 docs/decisions/ 에 남기는 단발 모드다. Use when the user says "간결하게", "토큰 줄여",
-  "짧게 답해", "caveman", "brief mode", "be brief", "less tokens"; or wants their thinking
-  stress-tested ("계획 검증해줘", "캐물어봐", "압박 질문", "grill me", "stress-test this plan",
-  "poke holes in this", "premortem", "어디서 망할지 찾아줘"); or wants to look back ("회고하자",
-  "AAR", "aar 돌려", "이번 세션 돌아보자", "뭐 배웠어", "같은 실수 안 하게 해줘", "교훈 남겨",
-  "이 결정 기록해", "ADR", "왜 X 로 했었지", "retro this session", "lessons learned", "record this
-  decision", "ADR this"); or invokes /humanism_talk. 작업이 시행착오 끝에 마무리됐고 사용자가
-  원인이나 재발 방지를 묻거나, 프레임워크, DB, 구조, 도구의 트레이드오프를 이야기하면 "회고",
-  "결정"이라는 말이 없어도 `aar` 로 켠다. 공식 포스트모템과 코드 리뷰에는 쓰지 않는다.
+  근거 없이 동의하지 않고, 모델 말버릇을 쓰지 않고, 여러 단계가 얽힌 작업은 단계별 책임, 입출력
+  계약, 블랙박스, 느슨한 결합으로 나눠 다룬다. `grill` 은 시작 전에 premortem 으로 숨은 결정을
+  찾고 design tree 로 매핑해 라운드 단위로 AskUserQuestion 으로 캐묻는 단발 모드다. `aar` 는
+  끝난 뒤 After Action Review 네 질문으로 돌아보고 교훈은 CLAUDE.md, SKILL.md, 메모리에,
+  결정은 ADR 로 docs/decisions/ 에 남기는 단발 모드다. Use when the user says "간결하게",
+  "토큰 줄여", "caveman", "brief mode", "be brief"; or wants their thinking stress-tested
+  ("계획 검증해줘", "캐물어봐", "압박 질문", "grill me", "poke holes in this", "premortem");
+  or wants to look back ("회고하자", "AAR", "aar 돌려", "이번 세션 돌아보자", "같은 실수 안
+  하게 해줘", "교훈 남겨", "이 결정 기록해", "ADR", "왜 X 로 했었지", "lessons learned",
+  "record this decision"); or wants a pipeline boundary ("계약 정의해줘", "블랙박스로 두고",
+  "모듈 경계", "결합도 점검", "mock 으로 먼저 진행", "중간 단계는 다른 팀이 맡아"); or invokes
+  /humanism_talk. 작업이 시행착오 끝에 마무리됐고 사용자가 원인이나 재발 방지를 묻거나,
+  프레임워크, DB, 구조, 도구의 트레이드오프를 이야기하면 "회고"라는 말이 없어도 `aar` 로 켠다.
+  공식 포스트모템과 코드 리뷰에는 쓰지 않는다.
 argument-hint: "[brief|grill|aar [decision <주제>]|off]"
 ---
 
@@ -77,6 +78,17 @@ argument-hint: "[brief|grill|aar [decision <주제>]|off]"
 ### 한국어 산문을 쓸 때
 
 사람이 읽을 한국어 문서(README, PR 본문, 메일, 블로그, 강의 자료, 발표 자료)를 쓰거나 검수할 때는 **`references/writing_style.md` 를 읽는다.** 번역투, 비유 직역, 일본어 투, AI 상투구, 형식명사 종결, 거친 구어 동사의 사전과 허용 횟수, 게시 전 grep 점검 명령이 있다. 코드와 코드 주석은 대상이 아니다.
+
+### 여러 단계가 얽힌 작업
+
+파이프라인, 여러 모듈, 여러 팀이 얽힌 작업을 설명하거나 설계할 때는 네 원칙을 이 순서로 적용한다. `brief.md` 의 "단계 분리" 절에 있고, 단순 사실 질문이나 가벼운 대화에는 끼워 넣지 않는다.
+
+- **관심사 분리**: 단계별 책임을 한 문장씩으로 먼저 나눈다.
+- **계약에 의한 설계**: 각 단계의 input, output, 보장하지 않는 것을 명시한다.
+- **블랙박스 추상화**: 사용자가 소유하지 않거나 지금 논점이 아닌 단계는 내부를 보지 않고 입출력만으로 다룬다.
+- **느슨한 결합**: 의존은 계약에만 두고, 한 단계의 변경이 다른 단계로 번지는 지점을 지적한다.
+
+확인되지 않은 전제는 `[가정]`으로 표시한다. 모듈 경계 설계, 계약 정의, 대역(mock, stub, fake)으로 병렬 작업, 결합도 점검을 작업 절차로 수행할 때는 **`references/blackbox_contract.md` 를 읽는다.** 소유 유형별 대역 전략, 계약 템플릿, 결합 누수 목록, 완료 체크리스트가 거기 있다.
 
 ## grill: 라운드 심문
 

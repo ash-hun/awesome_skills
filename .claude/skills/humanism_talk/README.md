@@ -59,6 +59,8 @@
 
 **한국어 문장 규칙**: 번역투("~를 통해", "~에 대해 논의", "되어진다"), 형식명사 종결("~하는 것입니다"), AI 상투구("시사하는 바가 크다", "결론적으로"), 비유 직역, 거친 구어 동사("박아두다", "갈아끼우다")를 피한다. 핵심은 `brief` 에 요약돼 있고, 전체 사전과 게시 전 grep 점검은 [`references/writing_style.md`](./references/writing_style.md) 에 있다.
 
+**단계 분리**: 여러 단계나 여러 주체가 얽힌 작업은 단계별 책임을 한 문장씩 나누고(관심사 분리), 각 단계의 input, output, 보장하지 않는 것을 명시하고(계약에 의한 설계), 사용자가 소유하지 않거나 지금 논점이 아닌 단계는 입출력만으로 다루고(블랙박스 추상화), 의존은 계약에만 두어 변경이 번지는 지점을 지적한다(느슨한 결합). 확인되지 않은 전제는 `[가정]`으로 표시한다. 계약 정의, 대역으로 병렬 작업, 결합도 점검을 절차로 수행할 때는 [`references/blackbox_contract.md`](./references/blackbox_contract.md) 를 따른다.
+
 `[비가역]` 항목이 있으면 진입 블록의 인과에 가장 그럴듯한 실패 경로를 한 줄 붙인다.
 
 실행이 끝나면 같은 라벨로 닫는다. 인과는 가설에서 실측으로 갱신되고, 액션은 남은 것만 남는다. 목표는 바뀐 경우에만 다시 쓴다. 실측 후에도 추정이 남으면 무엇을 보면 다시 판단할지 재검토 조건을 한 줄 둔다.
@@ -157,4 +159,5 @@ AskUserQuestion 이 없는 환경에서는 채팅으로 묻되 번호와 이모�
 - [`references/brief.md`](./references/brief.md): 압축 규칙 전문
 - [`references/writing_style.md`](./references/writing_style.md): 한국어 문체 사전과 검수 절차
 - [`references/aar.md`](./references/aar.md): 회고와 결정 기록 절차 전문
+- [`references/blackbox_contract.md`](./references/blackbox_contract.md): 단계 분리 원칙을 절차로 쓸 때의 계약 템플릿, 대역 전략, 결합 점검
 - [`assets/adr-template.md`](./assets/adr-template.md): ADR 양식과 색인 양식
