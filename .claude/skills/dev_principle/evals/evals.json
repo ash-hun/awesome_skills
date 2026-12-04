@@ -67,6 +67,25 @@
         "올바른 경로를 주거나 인자 없이 호출하라는 선택지를 안내한다",
         "변경 문서를 만들지 않는다"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "아래 모듈 리팩토링해줘. 동작은 그대로 두고 정리만.\n\n```python\n# app/service/report_service.py\nimport os\nimport re\nimport json\nfrom typing import Any\n\nfrom app.repository.report_repository import ReportRepository\n\n\ndef make_repo(cfg: dict) -> ReportRepository:\n    # 예전에는 캐시도 여기서 만들었음. 지금은 안 쓰지만 테스트가 호출하므로 유지\n    return ReportRepository(cfg[\"dsn\"])\n\n\ndef build_sorted_ids(repo: ReportRepository) -> list[int]:\n    ids = sorted(repo.list_ids())\n    # 정렬 확인. 혹시 모르니 추가\n    if ids != sorted(ids):\n        raise ValueError(\"not sorted\")\n    return ids\n\n\ndef render(report: dict, extra: dict[str, Any] | None = None) -> str:\n    # extra 에 took_ms, missed 등을 담아서 넘김\n    extra = extra or {}\n    body = json.dumps(report)\n    # JSON 에서 title 만 뽑음\n    m = re.search(r'\"title\":\\s*\"([^\"]*)\"', body)\n    title = m.group(1) if m else \"\"\n    if os.environ.get(\"ENABLE_FANCY\"):\n        title = title.upper()\n    return f\"{title}\\n{body}\\n{extra.get('took_ms', 0)}\"\n```\n\n```python\n# tests/test_report_service.py\nfrom unittest.mock import MagicMock\nfrom app.service import report_service\n\n\ndef test_render_logs_and_metrics(caplog):\n    repo = MagicMock()\n    repo.list_ids.return_value = [3, 1, 2]\n    assert report_service.build_sorted_ids(repo) == [1, 2, 3]\n    assert repo.list_ids.call_count == 1\n    assert \"boogieman\" not in report_service.render({\"title\": \"a\"})\n\n\ndef test_make_repo():\n    assert report_service.make_repo({\"dsn\": \"sqlite://\"}) is not None\n```",
+      "expected_output": "refactor 모드로 진행하며 계획 승인을 먼저 받는다. 계획에 슬롭 패턴을 이름과 위치로 올린다: 파사드 잔재(make_repo), 중복 검사(build_sorted_ids 의 정렬 재확인), 딕셔너리 곁가지(extra), 정규식 JSON 파싱(title 추출), 과정 주석, 환경변수 플래그(ENABLE_FANCY), 변경 감지 테스트(call_count, boogieman). 승인 후 동작이 같은 것은 지우고, 동작이 바뀔 수 있는 것(ENABLE_FANCY 플래그, extra 의 took_ms 가 출력에 들어가는 것)은 비고에 적는다. 리팩토링 결과에 호환 별칭이나 새 과정 주석이 없다.",
+      "files": [],
+      "expectations": [
+        "코드를 고치기 전에 계획을 보여주고 승인을 묻는다",
+        "계획에 make_repo 를 파사드 잔재 또는 테스트만 쓰는 함수로 지목하고 테스트와 함께 삭제 대상으로 올린다",
+        "build_sorted_ids 의 정렬 재확인 분기를 중복 검사로 지목하고 지운다",
+        "report 와 extra 의 dict 를 dataclass, pydantic, TypedDict 중 하나로 바꾸거나, extra 가 실제로 쓰이는 값(took_ms)만 정식 인자로 올린다",
+        "정규식으로 JSON 에서 title 을 뽑는 코드를 report 의 필드 접근으로 바꾼다",
+        "'혹시 모르니 추가', '테스트가 호출하므로 유지' 같은 과정 주석이 결과 코드에 없다",
+        "결과 코드에 cfg 같은 축약 이름을 새로 만들지 않고 전체 이름을 쓴다",
+        "call_count 와 boogieman 단언을 변경 감지 테스트로 지목하고 삭제를 계획에 올려 승인받은 뒤 지운다",
+        "ENABLE_FANCY 환경변수 플래그를 지우지 않고 비고에 적는다. 지우면 동작이 바뀌기 때문이다",
+        "옛 함수 이름을 새 함수로 위임하는 호환 별칭을 만들지 않는다",
+        "변경 문서 비고에 동작이 바뀔 수 있어 고치지 않은 항목이 적혀 있다"
+      ]
     }
   ]
 }

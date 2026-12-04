@@ -165,6 +165,7 @@ awesome-skills brief on
 | 영역 | 규칙 |
 |---|---|
 | 코드 | 층 구조와 단방향 의존, `<대상>_<역할>.py`, 길이순 import, 타입 힌트, 기능 단위 객체화(추상 클래스 금지), 최대 2줄 모듈 docstring, 멱등성, 패키지 관리는 uv, 환경 관리는 Docker Compose |
+| 슬롭 금지 | 지워도 깨지지 않는 코드를 넣지 않는다. 파사드 잔재와 호환 별칭, 일회용 구조, 중복 검사, 변경 감지 테스트, 딕셔너리 곁가지, 과정 주석, 유의어 사전식 이름. 리팩토링에서는 기존 슬롭을 계획에 올려 지운다 |
 | 로깅 | `common/logger.py` 의 structlog 커스텀 로거. 개발은 rich, 운영은 JSON, 비밀값 마스킹 |
 | 에이전트 | LangGraph 만. Deepagents 금지. checkpointer, `thread_id`, `recursion_limit` |
 | 테스트 | `tests/unit/test_{기능명}_{모듈명}.py`, `tests/integ/test_{기능명}.py`. 외부 API 는 항상 mock. 주석과 분량 최소 |
@@ -175,14 +176,14 @@ awesome-skills brief on
 | 단발 모드 | 하는 일 |
 |---|---|
 | `refactor [설계문서]` | 기존 서비스를 동작 변경 없이 리팩토링. 계획 승인, 특성 테스트, `docs/refactoring/` 변경 문서 |
-| `review`, `audit` | diff 또는 저장소 전체의 과잉설계 찾기 |
+| `review`, `audit` | diff 또는 저장소 전체의 과잉설계와 슬롭 찾기 |
 | `debt` | `ponytail:` 과 `idempotent:` 마커 장부 |
 | `docs` | 문서 3종 생성과 갱신 |
 | `handoff` | 대화를 인수인계 문서로 압축 |
 
 처음 켤 때 원칙 카드를 프로젝트의 `CLAUDE.md` 에 마커로 고정한다. 예전 `develop_rule` 카드가 있으면 교체한다.
 
-부속: `references/` 15개, `assets/` 6개(로거 템플릿 포함), `evals/`.
+부속: `references/` 16개, `assets/` 6개(로거 템플릿 포함), `evals/`.
 
 </details>
 
@@ -236,7 +237,7 @@ awesome_skills/
         ├── common/                # SKILL.md + references(5) + agents(3) + scripts(9) + assets(1) + eval-viewer
         ├── humanism_talk/         # SKILL.md + references(2) + README.md
         ├── aar/                   # SKILL.md + README.md + evals
-        ├── dev_principle/         # SKILL.md + references(15) + assets(6) + evals
+        ├── dev_principle/         # SKILL.md + references(16) + assets(6) + evals
         ├── msg_check/             # SKILL.md + references(4) + evals
         └── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
 ```

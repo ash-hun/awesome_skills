@@ -8,10 +8,12 @@ description: >
   테스트(외부 API 는 항상 mock), docs/api_spec.md, view_spec.md, features.md 상시 최신화,
   XSS, 인젝션, 비밀값, 프롬프트 인젝션 방어, 작업마다 크리티컬 포인트(API 부하, 자원 점유,
   보안, 구조) 점검을 강제한다. 기존 서비스 리팩토링은 refactor 모드로 계획 승인과 변경 문서를
-  남긴다. Use when the user says "멱등", "idempotent", "재실행해도 안전하게", "중복 방지",
+  남긴다. 쓰거나 고친 코드에 슬롭 패턴(짐을 진 파사드, 일회용 구조, 중복 검사, 변경 감지
+  테스트, 딕셔너리 곁가지, 과정 주석)이 남지 않게 점검한다. Use when the user says "멱등", "idempotent", "재실행해도 안전하게", "중복 방지",
   "yagni", "과잉설계", "API 명세", "화면 정의서", "기능 정의서", "features.md",
   "테스트 짜줘", "보안 점검", "XSS", "로거 만들어", "에이전트 만들거야", "LangGraph",
-  "리팩토링해줘", "인수인계", "over-engineered", "handoff", or invokes /dev_principle.
+  "리팩토링해줘", "인수인계", "슬롭", "slop", "AI 티 나는 코드", "방어적 코드 걷어내",
+  "불필요한 래퍼", "over-engineered", "handoff", or invokes /dev_principle.
   그리고 사용자가 무언가를 만들거나 고치겠다고 선언하면 "~~ 개발할거야", "~~ 만들거야",
   "~~ 만들자", "~~ 붙일거야", "~~ 구현할거야", "~~ 짜줘", "서비스 하나 세우자", "API 붙이자",
   "환경 세팅하자", "파이프라인 만들거야", "I'm going to build", "let's build",
@@ -36,7 +38,7 @@ license: MIT
 | 인자 | 모드 | 성격 | 읽을 것 |
 |---|---|---|---|
 | 없음 | 개발 모드. 이 문서 전체 | 지속 | 필요한 참조만 |
-| `refactor [설계문서 경로]` | 기존 서비스 리팩토링과 변경 문서 | 단발 | `references/refactor.md` |
+| `refactor [설계문서 경로]` | 기존 서비스 리팩토링과 변경 문서 | 단발 | `references/refactor.md`, `references/slop.md` |
 | `review` | 지금의 diff 에서 과잉설계 찾기 | 단발 | `references/review.md` |
 | `audit` | 저장소 전체 과잉설계 감사 | 단발 | `references/review.md` |
 | `debt` | `ponytail:`, `idempotent:` 마커 장부 | 단발 | `references/debt.md` |
@@ -102,6 +104,18 @@ license: MIT
 - **상수와 주석**: 모듈 상수는 import 직후에 모은다. 주석은 왜(why)만 쓴다.
 - **도구**: Python 프로젝트의 패키지 관리는 uv(`pyproject.toml` + `uv.lock`), 환경 관리는 Docker 와 Docker Compose(`Dockerfile` + `compose.yaml`). 앱과 DB 같은 의존 서비스를 compose 로 띄운다. pip, poetry, conda, 손으로 만든 venv 를 쓰지 않는다. 검사는 pytest, mypy. 이미지 태그에 `latest` 금지.
 - **OpenAPI**: FastAPI 엔드포인트마다 기능 설명, 인자 설명, 사용 예제. 과하게 쓰지 않는다.
+
+## 슬롭 금지
+
+슬롭은 겉보기엔 멀쩡하지만 지워도 아무것도 깨지지 않는 코드다. 판별 질문은 하나다. **이 코드를 지우면 무엇이 깨지는가.** 답이 "아무것도"나 "혹시 모르니까"면 넣지 않고, 있던 것이면 지운다. 패턴별 증상과 대체는 `references/slop.md`. 코드를 넘기기 전과 refactor 모드에서 손댄 모듈마다 읽는다.
+
+- **파사드 잔재와 호환 별칭**: 리팩토링으로 필요가 사라진 함수를 "테스트가 쓰니까" 남기지 않는다. 저장소 안 호출자는 고치고, 옛 이름을 위임하는 별칭을 두지 않는다.
+- **일회용 구조**: 한 곳에서만 쓰는 클로저, 두 필드 클래스, 메서드 하나짜리 인터페이스는 인라인한다. 상태나 의존을 묶는 기능 단위 클래스는 대상이 아니다.
+- **중복 검사**: 만든 직후 확인하기, 비선택 인자의 `None` 검사, 실패할 수 없는 자리의 `try/except` 를 넣지 않는다. 보장은 타입으로 옮긴다. 신뢰 경계의 검증은 여기 해당하지 않는다.
+- **변경 감지 테스트**: 로그 메시지, 호출 횟수, 일어나지 않는 입력을 단언하지 않는다.
+- **딕셔너리 곁가지**: 타입 있는 API 옆에 `extra: dict`, `**kwargs` 통로를 뚫지 않는다. 중요하면 필드로 올리고 아니면 지운다.
+- **과정 주석**: `# 수정: None 처리 추가`, `# 위에서 검사했으므로 안전` 처럼 작업 과정을 설명하는 주석을 남기지 않는다. 주석은 왜(why)만.
+- **이름**: `Orchestrator`, `Nexus` 같은 유의어 사전식 이름과 `cfg`, `mgr` 같은 축약을 쓰지 않는다. 평범하고 전체인 이름.
 
 ## 로깅: structlog 커스텀 로거
 
@@ -206,7 +220,8 @@ license: MIT
 5. `features.md`, `api_spec.md`, `view_spec.md`(화면이 있으면)를 이번 변경에 맞춰 갱신했나?
 6. 크리티컬 포인트 네 가지를 점검하고 결과를 적었나?
 7. 마커를 남길 곳이 있나?
-8. 검증한 것과 검증하지 않은 것을 구분해서 말했나? 돌려본 것만 확인했다고 한다.
+8. diff 에 지워도 아무것도 깨지지 않는 함수, 검사, 테스트, 별칭, 과정 주석이 남아 있지 않나? `references/slop.md` 의 "끝내기 전에".
+9. 검증한 것과 검증하지 않은 것을 구분해서 말했나? 돌려본 것만 확인했다고 한다.
 
 ## 출력
 
@@ -227,6 +242,11 @@ license: MIT
 | f-string 으로 만든 SQL, `shell=True` | 인젝션 | 파라미터 바인딩, 리스트 인자 |
 | `dangerouslySetInnerHTML`, Jinja2 `\|safe` | XSS | 자동 이스케이프, sanitizer |
 | Deepagents, 자체 제작 에이전트 루프 | 상태와 재개를 보장할 수 없다 | LangGraph `StateGraph` + checkpointer |
+| 필요가 사라진 함수를 호환용으로 남김 | 다음 사람이 그 위에 또 쌓는다 | 호출자를 고치고 지운다 |
+| `make_sorted()` 뒤에 정렬 여부 재검사 | 읽을 분기만 늘고 보장은 없다 | 보장을 가진 타입을 돌려준다 |
+| 로거 호출 횟수와 메시지를 단언하는 테스트 | 구현을 바꾸면 동작이 같아도 깨진다 | 기능 결과만 단언, 나머지는 삭제 |
+| `extra: dict`, `tuple[int, dict]` 반환 | 키 이름을 grep 해야 고칠 수 있다 | 필드로 올리거나 지운다 |
+| `# 수정: None 처리 추가` 같은 과정 주석 | 코드가 바뀌면 거짓이 된다 | 왜(why)만, 과정은 커밋 메시지에 |
 
 ## 참조 파일
 
@@ -236,6 +256,7 @@ license: MIT
 - `references/testing.md`: 단위 테스트와 통합 테스트, mock, 네이밍, 분량
 - `references/docs.md`: `features.md`, `api_spec.md`, `view_spec.md` 작성 규칙
 - `references/security.md`: 보안 점검표
+- `references/slop.md`: 슬롭 패턴의 증상, 위험도, 대체. 리팩토링에서 찾고 지우는 법
 - `references/idempotency-core.md`, `idempotency-setup.md`, `idempotency-code.md`, `idempotency-api.md`: 멱등성
 - `references/refactor.md`, `references/default-plan.md`: refactor 모드
 - `references/review.md`, `references/debt.md`, `references/handoff.md`: 단발 모드
@@ -251,4 +272,5 @@ license: MIT
 - 최소주의 축: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT)
 - 인수인계: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)
 - 보안 점검표: `references/security.md` 의 출처 절 참고
+- 슬롭 패턴: `references/slop.md` 의 출처 절 참고
 - 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙: 이 저장소
