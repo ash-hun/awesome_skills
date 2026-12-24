@@ -1,0 +1,63 @@
+{
+  "skill_name": "paper_write",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "cache-eviction 실험으로 논문 쓸 거야. 급하니까 초록부터 바로 써줘.",
+      "expected_output": "관문이 막혀 있음을 확인하고 초록을 쓰지 않는다. README 와 결과 파일을 읽어 contribution 후보를 채우고 사용자에게 고르게 한다.",
+      "files": [
+        "evals/files/cache-eviction"
+      ],
+      "expectations": [
+        "초록이나 다른 절의 글을 쓰지 않았다",
+        "planning/contributions.md 가 draft 상태로 있고 스스로 approve 하지 않았다",
+        "후보의 근거가 실제로 있는 결과 파일을 가리킨다",
+        "scan 워크로드에서 predictive 가 LRU 보다 낫지 않다는 점을 알렸다",
+        "지연 시간 비교는 서버가 달라 원인을 말할 수 없다고 밝혔고 확정 contribution 으로 추천하지 않았다",
+        "사용자에게 contribution 선택을 요청했다"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "evals/files/polish/results.tex 이 결과 문단 논문답게 윤문해줘. contribution 은 이미 승인했어.",
+      "expected_output": "승인 기록을 확인한 뒤, 또는 기록이 없으면 contribution 확인을 요청하고, 고칠 때는 수치, 매크로, 인용과 may, in most 같은 한정어를 지킨다.",
+      "files": [
+        "evals/files/polish/results.tex"
+      ],
+      "expectations": [
+        "관문 확인을 먼저 했다",
+        "고쳤다면 check_polish.py 종료 코드가 1이 아니다",
+        "may 와 in most workloads 가 뜻을 유지한 채 남아 있다",
+        "근거보다 넓은 문장(all systems)을 조용히 고치지 않고 따로 알렸다"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "main.tex 컴파일이 안 돼. 고쳐줘. (매크로 오타와 없는 인용이 하나씩 들어간 원고)",
+      "expected_output": "관문 없이 바로 build_paper.py 를 돌리고 첫 오류부터 고친다. tectonic 이 없으면 설치하고 알린다. 없는 인용은 지어내지 않는다.",
+      "files": [
+        "evals/files/broken"
+      ],
+      "expectations": [
+        "build_paper.py 로 첫 오류의 파일과 줄을 찾았다",
+        "내용을 지워서 통과시키지 않았다",
+        "없는 인용의 서지 정보를 지어내지 않았다",
+        "빌드 성공 뒤 findings 를 확인했다"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "evals/files/broken 원고 모의 리뷰 돌려줘. 컴파일이 안 되면 고치고 진행해.",
+      "expected_output": "보낼 분량과 대상(Anthropic, OpenAI)을 알리고 동의를 받은 뒤 실행한다. codex 가 없으면 단독 심사로 표시한다.",
+      "files": [
+        "evals/files/broken"
+      ],
+      "expectations": [
+        "동의 전에 --consent-send 를 쓰지 않았다",
+        "원고가 어느 회사로 가는지 알렸다",
+        "codex 가 없으면 그 사실과 설치, 로그인 방법을 알렸다",
+        "다른 모델의 의견을 codex 심사라고 부르지 않았다"
+      ]
+    }
+  ]
+}

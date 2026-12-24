@@ -1,0 +1,7 @@
+workload,policy,server,p50_ms
+web,lru,old,12.1
+web,predictive,new,8.0
+db,lru,old,9.4
+db,predictive,new,6.6
+scan,lru,old,20.3
+scan,predictive,new,14.9

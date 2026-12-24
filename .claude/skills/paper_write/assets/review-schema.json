@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "contributions", "strengths", "issues", "questions"],
+  "properties": {
+    "summary": {"type": "string"},
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["statement", "support", "reason"],
+        "properties": {
+          "statement": {"type": "string"},
+          "support": {"type": "string", "enum": ["sufficient", "partial", "insufficient"]},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "strengths": {"type": "array", "items": {"type": "string"}},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "category", "location", "quote", "problem", "suggestion"],
+        "properties": {
+          "severity": {"type": "string", "enum": ["major", "minor"]},
+          "category": {
+            "type": "string",
+            "enum": ["evidence", "novelty", "overclaim", "missing-control", "reproducibility", "clarity", "ethics"]
+          },
+          "location": {"type": "string"},
+          "quote": {"type": "string"},
+          "problem": {"type": "string"},
+          "suggestion": {"type": "string"}
+        }
+      }
+    },
+    "questions": {"type": "array", "items": {"type": "string"}}
+  }
+}

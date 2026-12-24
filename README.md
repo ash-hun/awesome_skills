@@ -4,7 +4,7 @@
 
 A curated collection of Claude Code skills, installable system-wide with a single command.
 
-[![skills](https://img.shields.io/badge/skills-5-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
+[![skills](https://img.shields.io/badge/skills-6-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
 
 </div>
 
@@ -93,6 +93,7 @@ awesome-skills brief on
 | [`dev_principle`](.claude/skills/dev_principle/SKILL.md) | `/dev_principle [refactor\|review\|audit\|debt\|docs\|handoff]` | 절대 개발 원칙. 기획, 아키텍처, 구현 순서와 코드, 테스트, 문서, 보안 규칙을 강제하고 리팩토링 모드를 포함한다 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) + [mattpocock/skills](https://github.com/mattpocock/skills) + [CodeGuard](https://github.com/cosai-oasis/project-codeguard) + [agamm/claude-code-owasp](https://github.com/agamm/claude-code-owasp) + 이 저장소 |
 | [`msg_check`](.claude/skills/msg_check/SKILL.md) | `/msg_check` | 커밋, PR, 진행 보고 문안을 네 기준으로 검수하고 수정안을 낸다 | 이 저장소 |
 | [`research_kit`](.claude/skills/research_kit/SKILL.md) | `/research_kit` | 가설 하나를 조사, 설계, 검증, 평가, 판단 다섯 단계로 확인하고 고정 템플릿의 실험 보고서를 낸다 | 이 저장소 + Anthropic `deep-research` |
+| [`paper_write`](.claude/skills/paper_write/SKILL.md) | `/paper_write` | 실험 결과를 논문 원고로 쓴다. contribution 승인이 먼저고, TeX 컴파일, claude 와 codex 모의심사, 윤문, 투고 점검까지 잇는다 | 이 저장소 |
 
 모든 스킬이 대화 문맥에서도 자동으로 잡힌다.
 
@@ -220,6 +221,29 @@ awesome-skills brief on
 
 </details>
 
+<details>
+<summary><code>paper_write</code>: 실험 결과를 논문으로</summary>
+
+`research_kit` 의 보고서나 임의의 실험 폴더를 받아 LaTeX 원고를 쓴다. contribution 을 사용자가 승인하기 전에는 원고의 글을 쓰지 않는다. 승인 뒤 contribution 이 바뀌면 다시 승인받는다.
+
+| 단계 | 핵심 |
+|---|---|
+| contribution 확정 | 후보마다 근거 파일, 선행 연구와의 차이, 예상 반론. `check_gate.py` 가 승인 기록을 확인 |
+| 주장과 수치 연결 | 주장별 허용 표현, 결과 파일에서 만든 표와 매크로 |
+| 초안 | 방법과 결과부터, 초록은 마지막 |
+| 컴파일 | 임시 사본에서 빌드. `tectonic` 이 없으면 설치하고, 실패하면 `latexmk`. 글꼴 대체, 끊긴 인용, 본문 쪽수 점검 |
+| 모의심사 | `claude` 와 `codex` CLI 가 서로 모르게 심사. 원고 전송 동의가 있어야 실행 |
+| 윤문 | 수치, 인용, 수식, 한정어를 보존했는지 전후 비교 |
+| 투고 점검 | 남은 TODO, 익명성, 인용, 손으로 쓴 숫자 |
+
+`codex` 는 사용자가 설치하고 로그인해야 한다. 없으면 `claude` 단독 심사로 표시한다. 쪽수와 글꼴 점검에는 poppler 가 필요하다.
+
+범위 밖: 새 실험, 학회 시스템 제출, 다른 사람의 논문 심사.
+
+부속: `references/` 8개, `scripts/` 5개, `assets/` 4개, `evals/`.
+
+</details>
+
 ## 디렉토리 구조
 
 ```
@@ -234,7 +258,8 @@ awesome_skills/
         ├── humanism_talk/         # SKILL.md + references(4) + assets(1) + evals + README.md
         ├── dev_principle/         # SKILL.md + references(16) + assets(6) + evals
         ├── msg_check/             # SKILL.md + references(4) + evals
-        └── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
+        ├── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
+        └── paper_write/           # SKILL.md + references(8) + scripts(5) + assets(4) + evals
 ```
 
 `.claude/settings.json` 에 활성화된 [obra/superpowers](https://github.com/obra/superpowers) 는 로컬 `SKILL.md` 가 아니라 플러그인이라 위 목록과 별개로 관리된다.
@@ -271,7 +296,7 @@ awesome_skills/
 | [OpenSSF AI Code Assistant 가이드](https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions) | Apache-2.0 | `dev_principle` 의 보안 점검표 |
 | [OWASP Cheat Sheet Series](https://github.com/OWASP/CheatSheetSeries) | CC-BY-SA-4.0 | `dev_principle` 의 에이전트 보안 항목. 원문을 옮기지 않고 다시 씀 |
 | Anthropic `deep-research` 스킬 (Claude 내장) | 미확인 | `research_kit` 의 full 조사 절차. 원문을 옮기지 않고 다시 씀 |
-| 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit` |
+| 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit`, `paper_write` |
 
 ponytail 의 `ponytail-help` 와 `ponytail-gain` 은 옮기지 않았다. 필요하면 원본 저장소를 쓴다.
 <!-- skills:end -->
