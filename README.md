@@ -4,7 +4,7 @@
 
 A curated collection of Claude Code skills, installable system-wide with a single command.
 
-[![skills](https://img.shields.io/badge/skills-6-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
+[![skills](https://img.shields.io/badge/skills-7-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
 
 </div>
 
@@ -94,6 +94,7 @@ awesome-skills brief on
 | [`msg_check`](.claude/skills/msg_check/SKILL.md) | `/msg_check` | 커밋, PR, 진행 보고 문안을 네 기준으로 검수하고 수정안을 낸다 | 이 저장소 |
 | [`research_kit`](.claude/skills/research_kit/SKILL.md) | `/research_kit` | 가설 하나를 조사, 설계, 검증, 평가, 판단 다섯 단계로 확인하고 고정 템플릿의 실험 보고서를 낸다 | 이 저장소 + Anthropic `deep-research` |
 | [`paper_write`](.claude/skills/paper_write/SKILL.md) | `/paper_write` | 실험 결과를 논문 원고로 쓴다. contribution 승인이 먼저고, TeX 컴파일, claude 와 codex 모의심사, 윤문, 투고 점검까지 잇는다 | 이 저장소 |
+| [`circular-grid-logo`](.claude/skills/circular-grid-logo/SKILL.md) | `/circular-grid-logo` | 원형 컨스트럭션 그리드로 로고, 엠블럼, 워드마크를 설계하고 SVG, PNG, 파비콘으로 내보낸다 | 이 저장소 |
 
 모든 스킬이 대화 문맥에서도 자동으로 잡힌다.
 
@@ -244,6 +245,22 @@ awesome-skills brief on
 
 </details>
 
+<details>
+<summary><code>circular-grid-logo</code>: 원형 그리드 로고 설계</summary>
+
+로고의 곡선과 꼭짓점을 원 3~5종으로 규정하고, 좌표를 계산으로 확정해 SVG 로 그린다. 구성도에는 실제로 형태를 결정한 원만 표시한다.
+
+| 구성 방식 | 쓰는 경우 |
+|---|---|
+| 원호형 | 부드럽고 기하학적인 워드마크, 소문자 |
+| 각진형 | 날카로운 엠블럼, 문장, SF 분위기 |
+
+산출물은 로고 본체, 컨스트럭션 그리드, 어두운 배경용과 밝은 배경용, 정사각형 심볼, 파비콘이다. 참고 이미지에서는 분위기만 가져오고 기존 로고를 옮기지 않는다.
+
+PNG 출력에는 `rsvg-convert`, ICO 출력에는 Pillow 가 필요하다.
+
+</details>
+
 ## 디렉토리 구조
 
 ```
@@ -259,7 +276,8 @@ awesome_skills/
         ├── dev_principle/         # SKILL.md + references(16) + assets(6) + evals
         ├── msg_check/             # SKILL.md + references(4) + evals
         ├── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
-        └── paper_write/           # SKILL.md + references(8) + scripts(5) + assets(4) + evals
+        ├── paper_write/           # SKILL.md + references(8) + scripts(5) + assets(4) + evals
+        └── circular-grid-logo/    # SKILL.md
 ```
 
 `.claude/settings.json` 에 활성화된 [obra/superpowers](https://github.com/obra/superpowers) 는 로컬 `SKILL.md` 가 아니라 플러그인이라 위 목록과 별개로 관리된다.
@@ -296,7 +314,7 @@ awesome_skills/
 | [OpenSSF AI Code Assistant 가이드](https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions) | Apache-2.0 | `dev_principle` 의 보안 점검표 |
 | [OWASP Cheat Sheet Series](https://github.com/OWASP/CheatSheetSeries) | CC-BY-SA-4.0 | `dev_principle` 의 에이전트 보안 항목. 원문을 옮기지 않고 다시 씀 |
 | Anthropic `deep-research` 스킬 (Claude 내장) | 미확인 | `research_kit` 의 full 조사 절차. 원문을 옮기지 않고 다시 씀 |
-| 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit`, `paper_write` |
+| 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit`, `paper_write`, `circular-grid-logo` |
 
 ponytail 의 `ponytail-help` 와 `ponytail-gain` 은 옮기지 않았다. 필요하면 원본 저장소를 쓴다.
 <!-- skills:end -->
