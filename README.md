@@ -4,7 +4,7 @@
 
 A curated collection of Claude Code skills, installable system-wide with a single command.
 
-[![skills](https://img.shields.io/badge/skills-8-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
+[![skills](https://img.shields.io/badge/skills-11-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
 
 </div>
 
@@ -96,6 +96,9 @@ awesome-skills brief on
 | [`paper_write`](.claude/skills/paper_write/SKILL.md) | `/paper_write` | 실험 결과를 논문 원고로 쓴다. contribution 승인이 먼저고, TeX 컴파일, claude 와 codex 모의심사, 윤문, 투고 점검까지 잇는다 | 이 저장소 |
 | [`circular-grid-logo`](.claude/skills/circular-grid-logo/SKILL.md) | `/circular-grid-logo` | 원형 컨스트럭션 그리드로 로고, 엠블럼, 워드마크를 설계하고 SVG, PNG, 파비콘으로 내보낸다 | 이 저장소 |
 | [`blueprint`](.claude/skills/blueprint/SKILL.md) | `/blueprint` | 아키텍처, 인프라 IN/OUT 흐름, 시퀀스, 담당 조직별 관계도를 모델 하나에서 그리고, 빠진 담당, 포트, 실행 위치를 그림에 드러낸다 | 이 저장소 + [kieler/elkjs](https://github.com/kieler/elkjs) + [meta/astryx](https://github.com/meta/astryx) |
+| [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 다시 만든다 | 이 저장소 |
+| [`task`](.claude/skills/task/SKILL.md) | `/task` | 작업을 실행하기 전에 방향, 범위, 방식을 먼저 묻는다 | 이 저장소 |
+| [`yunmun`](.claude/skills/yunmun/SKILL.md) | `/yunmun` | 이미 쓰인 글을 의미를 바꾸지 않고 읽기 쉽게 다듬는다 | 이 저장소 |
 
 모든 스킬이 대화 문맥에서도 자동으로 잡힌다.
 
