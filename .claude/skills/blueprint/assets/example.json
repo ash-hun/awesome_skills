@@ -1,0 +1,59 @@
+{
+  "meta": { "title": "주문 서비스 설계도", "project": "shop-order", "author": "김주문", "updated": "2026-01-15", "basis": ["가상의 예시"] },
+  "owners": [
+    { "id": "front", "label": "프론트엔드팀" },
+    { "id": "order", "label": "주문팀" },
+    { "id": "ml", "label": "추천팀" },
+    { "id": "infra", "label": "인프라팀" },
+    { "id": "pg", "label": "결제대행사" }
+  ],
+  "zones": [
+    { "id": "vpc", "label": "vpc-shop-prd", "kind": "network", "owner": "infra" },
+    { "id": "public", "label": "subnet-public", "kind": "network", "parent": "vpc" },
+    { "id": "app", "label": "EKS shop-app", "kind": "cluster", "parent": "vpc" },
+    { "id": "data", "label": "subnet-data", "kind": "network", "parent": "vpc" },
+    { "id": "gpu", "label": "GPU 호스트", "kind": "host", "owner": "ml" },
+    { "id": "pg-net", "label": "결제대행사", "kind": "external", "owner": "pg" }
+  ],
+  "services": [
+    { "id": "user", "label": "사용자", "kind": "actor" },
+    { "id": "lb", "label": "외부 로드밸런서", "kind": "gateway", "zone": "public", "tech": "AWS ALB", "unit": "관리형", "ports": [{ "port": 443, "protocol": "HTTPS" }] },
+    { "id": "web", "label": "웹", "kind": "service", "zone": "app", "owner": "front", "tech": "Next.js", "unit": "Deployment x2", "ports": [{ "port": 3000, "protocol": "HTTP" }] },
+    { "id": "api", "label": "주문 API", "kind": "service", "zone": "app", "owner": "order", "tech": "FastAPI", "unit": "Deployment x3", "ports": [{ "port": 8000, "protocol": "HTTP" }] },
+    { "id": "checkout", "label": "주문 접수", "kind": "module", "part_of": "api", "tech": "Python" },
+    { "id": "worker", "label": "결제 확인 워커", "kind": "module", "part_of": "api", "tech": "Celery", "unit": "Deployment x1" },
+    { "id": "db", "label": "주문 DB", "kind": "store", "zone": "data", "owner": "order", "tech": "PostgreSQL 16", "unit": "Aurora", "ports": [{ "port": 5432, "protocol": "TCP" }] },
+    { "id": "reco", "label": "추천 모델", "kind": "service", "zone": "gpu", "owner": "ml", "tech": "vLLM", "unit": "Docker 컨테이너", "ports": [{ "port": 8100, "protocol": "HTTP" }] },
+    { "id": "pay", "label": "결제 API", "kind": "external", "zone": "pg-net", "owner": "pg", "unit": "외부 SaaS", "ports": [{ "port": 443, "protocol": "HTTPS" }] }
+  ],
+  "links": [
+    { "id": "user-lb", "from": "user", "to": "lb", "label": "HTTPS access", "protocol": "HTTPS", "port": 443 },
+    { "id": "lb-web", "from": "lb", "to": "web", "label": "Page request", "protocol": "HTTP", "port": 3000 },
+    { "id": "web-checkout", "from": "web", "to": "checkout", "label": "POST /orders", "protocol": "HTTP", "port": 8000, "data": "cart_id" },
+    { "id": "checkout-reco", "from": "checkout", "to": "reco", "label": "Recommend query", "protocol": "HTTP", "port": 8100, "data": "product_id[]" },
+    { "id": "checkout-db", "from": "checkout", "to": "db", "label": "Order write", "protocol": "TCP", "port": 5432 },
+    { "id": "worker-db", "from": "worker", "to": "db", "label": "Payment status write", "protocol": "TCP", "port": 5432 },
+    { "id": "checkout-pay", "from": "checkout", "to": "pay", "label": "Payment approve", "protocol": "HTTPS", "port": 443, "data": "order_id, amount", "auth": "API Key" },
+    { "id": "worker-pay", "from": "worker", "to": "pay", "label": "Payment status polling", "protocol": "HTTPS", "port": 443, "data": "order_id", "auth": "API Key" }
+  ],
+  "features": [{ "id": "place-order", "label": "주문하기", "service": "api" }],
+  "views": [
+    { "id": "overview", "title": "전체 구조 (러프)", "type": "structure", "detail": "rough", "question": "어떤 서비스가 어디에 있고 서로 무엇을 주고받는가?" },
+    { "id": "deployment", "title": "전체 구조 (상세)", "type": "structure", "detail": "detail", "question": "무엇을 어떤 단위로 배포하고 어떤 포트로 연결하는가?" },
+    { "id": "network", "title": "인프라 IN/OUT 흐름", "type": "flow", "focus": "vpc", "question": "운영 VPC 에 무엇이 들어오고 나가며 어떤 포트를 열어야 하는가?" },
+    { "id": "ownership", "title": "담당 조직별 관계", "type": "structure", "detail": "rough", "group_by": "owner", "question": "어느 조직끼리 무엇을 맞춰야 하는가?" },
+    { "id": "place-order-sequence", "title": "주문하기 호출 순서", "type": "sequence", "feature": "place-order", "question": "주문 한 건이 처리될 때 누가 누구를 어떤 순서로 부르는가?",
+      "steps": [
+        { "from": "web", "to": "checkout", "label": "POST /orders" },
+        { "from": "checkout", "to": "reco", "label": "Recommend query" },
+        { "from": "reco", "to": "checkout", "return": true, "label": "product[]" },
+        { "from": "checkout", "to": "db", "label": "Order write (PENDING)" },
+        { "from": "checkout", "to": "pay", "label": "Payment approve" },
+        { "fragment": "alt", "branches": [
+          { "when": "Approved", "steps": [{ "from": "pay", "to": "checkout", "return": true, "label": "approved" }, { "from": "checkout", "to": "db", "label": "PENDING → PAID" }] },
+          { "when": "Pending", "steps": [{ "fragment": "loop", "when": "Polling, Interval 5s, MAX 60s", "steps": [{ "from": "worker", "to": "pay", "label": "Payment status polling" }] }, { "from": "worker", "to": "db", "label": "PENDING → PAID | FAILED" }] }
+        ] },
+        { "from": "checkout", "to": "web", "return": true, "label": "order_id, status" }
+      ] }
+  ]
+}
