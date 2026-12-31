@@ -1,0 +1,329 @@
+diff --git a/kit/AGENTS.md b/kit/AGENTS.md
+index 2955a23..c3b04f7 100644
+--- a/kit/AGENTS.md
++++ b/kit/AGENTS.md
+@@ -1,5 +1,11 @@
+ # Facts about this machine
+ 
++- **This install is a local port and the following replaces what is said below about the GPU.** There is no GPU and no
++  `nvidia-smi` here: `cuda_setup.enable_cuda()` returns `["CPU (local macOS port)"]`, which is correct and not an
++  error to repair. Check renders run on about 10 CPU threads shared by all sessions: a simple scene at 64 samples
++  takes about 4 seconds at 480x270 and 67 seconds at 1920x1080 when nothing else runs. Keep check renders at 480x270
++  or smaller. The film's own frames are rendered elsewhere, on an Apple M4 Pro GPU, about 12 to 15 times faster than
++  that but far slower than the H100 of the timings below, with less memory (48 GB shared with the system).
+ - This is a headless Linux compute node: no display and no window system. You have one NVIDIA H100 80GB GPU
+   (driver 535) and 8 CPU threads. **You share the GPU with up to five other sessions of the team**, each running
+   its own check renders. A render that takes 10 seconds alone may take 30 when the others render too, and every
+diff --git a/kit/cuda_setup.py b/kit/cuda_setup.py
+index e88852b..ca720ce 100644
+--- a/kit/cuda_setup.py
++++ b/kit/cuda_setup.py
+@@ -8,10 +8,43 @@
+ 
+ With --factory-startup no saved preferences are loaded, so every script that renders has to do this.
+ If no GPU device is enabled, Cycles renders on the CPU without reporting an error."""
++import os
++import sys
++
+ import bpy
+ 
+ 
++def enable_metal(scene=None):
++    """The same on a Mac (local port): the farm worker runs in the Mac's own Blender."""
++    prefs = bpy.context.preferences.addons["cycles"].preferences
++    prefs.compute_device_type = "METAL"
++    prefs.refresh_devices()
++    for d in prefs.devices:
++        d.use = d.type == "METAL"
++    names = [d.name for d in prefs.devices if d.use]
++    if not names:
++        raise RuntimeError("no Metal device found")
++    scene = scene or bpy.context.scene
++    scene.render.engine = "CYCLES"
++    scene.cycles.device = "GPU"
++    scene.cycles.use_auto_tile = False
++    return names
++
++
++def use_cpu(scene=None):
++    """Check renders of the local macOS port: the container has no GPU, and the node agent says so (C2V_CPU_RENDER)."""
++    scene = scene or bpy.context.scene
++    scene.render.engine = "CYCLES"
++    scene.cycles.device = "CPU"
++    scene.cycles.use_auto_tile = False
++    return ["CPU (local macOS port)"]
++
++
+ def enable_cuda(scene=None):
++    if sys.platform == "darwin":
++        return enable_metal(scene)
++    if os.environ.get("C2V_CPU_RENDER") == "1":
++        return use_cpu(scene)
+     prefs = bpy.context.preferences.addons["cycles"].preferences
+     prefs.compute_device_type = "CUDA"
+     prefs.refresh_devices()
+diff --git a/node/agent.py b/node/agent.py
+index 43e0bcf..ea3230d 100644
+--- a/node/agent.py
++++ b/node/agent.py
+@@ -110,9 +110,16 @@ def log(*a):
+     print(time.strftime('%H:%M:%S'), 'agent', *a, flush=True)
+ 
+ 
++METAL = os.environ.get('C2V_METAL_BRIDGE')  # local macOS port: folder of the bridge that runs farm workers on the Mac's GPU
++METAL_MAX = int(os.environ.get('C2V_METAL_WORKERS', '1'))
++METAL_SLOTS = max(1, int(os.environ.get('C2V_METAL_SLOTS', '4')))  # the places this node offers to sessions and code tasks that ask for a GPU
++
++
+ def gpus():
+     if FAKE and os.environ.get('PILOT_TEST_GPUS'):   # plumbing tests on a node without GPUs: stand-in sessions on N pretend GPUs
+         return list(range(int(os.environ['PILOT_TEST_GPUS'])))
++    if METAL:                                        # no CUDA device in the container: places, not devices. Check renders use the CPU, frames the bridge
++        return list(range(METAL_SLOTS))
+     try:
+         out = subprocess.run(['nvidia-smi', '--query-gpu=index', '--format=csv,noheader'], capture_output=True, text=True, timeout=60).stdout
+         return [int(x) for x in out.split()]
+@@ -367,6 +374,8 @@ def launch(key, task, fname, mine, run, tries=0, topup=0):
+     (work / 'DEADLINE').write_text(str(int(task['deadline'])))
+     env = dict(os.environ)
+     env['CUDA_VISIBLE_DEVICES'] = ','.join(str(g) for g in mine) if mine else '-1'
++    if METAL:
++        env['C2V_CPU_RENDER'] = '1'                  # box.sh hands it on; kit/cuda_setup.py reads it
+     env.pop('BOX_PROOF', None)
+     proof = flow.prepare(run, task, work, run / 'q/run' / fname) if task.get('proof') and task['kind'] == 'cmd' else None
+     if proof:
+@@ -1109,6 +1118,8 @@ def farm_workers():
+     if proof or early:
+         empty = [g for g in empty if fails.get((farm, g), 0) < 3]
+         count = min(count, flow.slots(farm, T_END) if proof else len(list((farm / 'todo').glob('*.json'))))
++    if METAL:
++        count = max(0, min(count, METAL_MAX - len(workers)))
+     for g in empty[:count]:
+         wid = '%sg%d' % (os.environ.get('PILOT_NODE_NAME') or JOB, g)
+         if proof:
+@@ -1132,6 +1143,9 @@ def farm_workers():
+                '--setenv', 'OMP_NUM_THREADS', '8', '--setenv', 'OPENBLAS_NUM_THREADS', '1',
+                'blender', '-b', '--factory-startup', '-t', '8' if proof or early else '12', '--python-exit-code', '1',
+                '-P', str(c2vtree.find('pworker.py')), '--', '--farm', str(farm), '--wid', wid, '--deadline', str(T_END)]
++        if METAL:
++            cmd = [sys.executable, str(c2vtree.find('metalproxy.py')), METAL, json.dumps(dict(
++                farm=str(farm.resolve()), install=str(c2vtree.ROOT), site=sf, wid=wid, gpu=g, job=JOB, deadline=T_END))]
+         workers[g] = dict(proc=subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
+                                                 start_new_session=True), wid=wid, log=lf, farm=farm)
+         log('farm worker', wid, 'started for', farm.parent.name)
+diff --git a/node/box.sh b/node/box.sh
+index b9888e1..104e388 100755
+--- a/node/box.sh
++++ b/node/box.sh
+@@ -70,7 +70,7 @@ args+=(--unshare-pid --unshare-ipc --die-with-parent --chdir "$B/work"
+   --setenv CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 --setenv PYTHONDONTWRITEBYTECODE 1)
+ [ -z "${BOX_PROOF:-}" ] || args+=(--setenv BOX_PROOF "$B/proof")
+ [ -d /run/munge ] && args+=(--tmpfs /run/munge)          # no job submissions from inside
+-for v in CUDA_VISIBLE_DEVICES http_proxy https_proxy no_proxy HTTP_PROXY HTTPS_PROXY NO_PROXY PILOT_FAKE PILOT_FAKE_SLEEP FORCE_PROMPT_CACHING_5M C2V_ASSETS_ALLOWED; do
++for v in CUDA_VISIBLE_DEVICES http_proxy https_proxy no_proxy HTTP_PROXY HTTPS_PROXY NO_PROXY PILOT_FAKE PILOT_FAKE_SLEEP FORCE_PROMPT_CACHING_5M C2V_ASSETS_ALLOWED C2V_CPU_RENDER; do
+   [ -n "${!v:-}" ] && args+=(--setenv "$v" "${!v}")
+ done
+ exec "$SITE_BWRAP" "${args[@]}" "$@"
+diff --git a/node/metalproxy.py b/node/metalproxy.py
+new file mode 100644
+index 0000000..fb27774
+--- /dev/null
++++ b/node/metalproxy.py
+@@ -0,0 +1,50 @@
++#!/usr/bin/env python3
++# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
++# SPDX-License-Identifier: Apache-2.0
++# Added for the local macOS port; not part of the upstream release.
++
++"""Stand-in for a farm worker process on a node without a GPU: asks the bridge on the Mac (tools/metal_bridge.py) to
++run node/pworker.py in the Mac's Blender, and lives exactly as long as that worker, with its exit code.
++
++    metalproxy.py BRIDGE_DIR REQUEST_JSON
++
++Files in BRIDGE_DIR: ID.req (the request), ID.hb (touched while this process lives), ID.taken (the bridge has it),
++ID.rc (the exit code). When this process is told to end, ID.hb is removed and the bridge ends the worker."""
++import json
++import os
++import signal
++import sys
++import time
++import uuid
++from pathlib import Path
++
++TAKE_S = 60          # a bridge that is not there is an error of this worker, not a wait without end
++bridge, req = Path(sys.argv[1]), json.loads(sys.argv[2])
++rid = uuid.uuid4().hex
++hb, rc = bridge / (rid + '.hb'), bridge / (rid + '.rc')
++
++
++def leave(code):
++    for ext in ('.hb', '.req', '.taken', '.rc'):
++        (bridge / (rid + ext)).unlink(missing_ok=True)
++    os._exit(code)
++
++
++signal.signal(signal.SIGTERM, lambda *_: leave(143))
++hb.touch()
++tmp = bridge / (rid + '.tmp')
++tmp.write_text(json.dumps(req))
++os.replace(tmp, bridge / (rid + '.req'))
++t0 = time.time()
++while True:
++    os.utime(hb)
++    try:
++        code = int(rc.read_text())
++    except (OSError, ValueError):
++        code = None
++    if code is not None:
++        leave(code)
++    if time.time() - t0 > TAKE_S and not (bridge / (rid + '.taken')).exists():
++        print('metalproxy: no bridge took the request in %d s; is tools/metal_bridge.py running?' % TAKE_S, flush=True)
++        leave(4)
++    time.sleep(0.5)
+diff --git a/tests/more/tree_names.py b/tests/more/tree_names.py
+index 94912e1..43cfd53 100644
+--- a/tests/more/tree_names.py
++++ b/tests/more/tree_names.py
+@@ -63,7 +63,7 @@ ASIDE = {'__pycache__', '.git'}
+ ROOT_PROGRAMS = {'c2vtree.py', 'siteconf.py', 'sched.py',                                       # the two every program needs, the scheduler
+                  'configref.py', 'gate.py', 'redo.py', 'records.py', 'report.py', 'poolreport.py', 'usage.py', 'restart.sh'}   # what an operator types
+ PROGRAMS = set("""
+-    adopt agent ask beats compare dnexp dnexp_job farmfit farmjanitor farmprice fileio film flow fq hero hold lanes lib lookfarm
++    adopt agent ask beats compare dnexp dnexp_job farmfit farmjanitor farmprice fileio film flow fq hero hold lanes lib lookfarm metalproxy
+     masterpeak mkchome mkrun morehomes notify pilots profiles proofrun pworker realcheck refonly release relock relook relook_job
+     second supply take variant""".split())           # in a group folder and no library: started or named by its path (see above)
+ SANDBOX = {'fq', 'farmprice', 'farmfit', 'lookfarm', 'fileio'}      # also loaded where the install is not: ~/proof (box.sh), a task folder
+diff --git a/tools/metal_bridge.py b/tools/metal_bridge.py
+new file mode 100644
+index 0000000..7e4024a
+--- /dev/null
++++ b/tools/metal_bridge.py
+@@ -0,0 +1,128 @@
++#!/usr/bin/env python3
++# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
++# SPDX-License-Identifier: Apache-2.0
++# Added for the local macOS port; not part of the upstream release.
++
++"""Runs farm workers of a containerised node in the Mac's own Blender, on Metal.
++
++    python3 metal_bridge.py C2V_MAC_DIR [MAX_WORKERS]
++
++C2V_MAC_DIR holds Blender.app, bridge/ (shared with node/metalproxy.py) and work/ (the pools, mounted in the
++container under the same absolute path). Each worker runs under sandbox-exec: no network, writes only to work/ and
++to caches, no reading of the home folder outside C2V_MAC_DIR, nor of the login copies in the session homes. Ends its workers when it is interrupted."""
++import json
++import os
++import signal
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++BASE = Path(sys.argv[1]).resolve()
++MOST = int(sys.argv[2]) if len(sys.argv) > 2 else 1
++BRIDGE, WORK, HOME = BASE / 'bridge', BASE / 'work', BASE / 'mac-home'
++BLENDER = BASE / 'Blender.app/Contents/MacOS/Blender'
++LOCAL = Path('/private/tmp/pworker')          # where pworker.py renders before it publishes
++STALE = 30                                    # seconds without the proxy's heartbeat: nobody waits for this worker
++
++
++def user_dir(name):
++    return os.path.realpath(subprocess.check_output(['/usr/bin/getconf', name], text=True).strip())
++
++
++TEMP, CACHE = user_dir('DARWIN_USER_TEMP_DIR'), user_dir('DARWIN_USER_CACHE_DIR')
++for d in (BRIDGE, WORK, HOME, LOCAL):
++    d.mkdir(parents=True, exist_ok=True)
++PROFILE = '''(version 1)
++(allow default)
++(deny network*)
++(deny file-read-data (subpath "/Users"))
++(allow file-read-data (subpath "%s"))
++(deny file-read-data (regex #"/(auth|\\.credentials)\\.json$"))
++(deny file-write*)
++(allow file-write* (subpath "%s") (subpath "%s") (subpath "%s") (subpath "%s") (subpath "%s") (literal "/dev/null"))
++''' % (BASE, WORK, HOME, LOCAL, TEMP, CACHE)
++
++
++def inside(p):
++    p = Path(p).resolve()
++    if WORK not in p.parents:
++        raise ValueError('%s is not below %s' % (p, WORK))
++    return p
++
++
++def start(req):
++    farm, root, site = inside(req['farm']), inside(req['install']), inside(req['site'])
++    env = dict(HOME=str(HOME), PATH='/usr/bin:/bin', LANG='en_US.UTF-8', TMPDIR=TEMP, C2V_SITE=str(site), CUDA_VISIBLE_DEVICES=str(int(req['gpu'])),
++               SLURM_JOB_ID=str(req['job']), PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1',
++               CYCLES_METAL_DISABLE_BINARY_ARCHIVES='1')      # Blender 4.5.17 once aborted in the code that saves them
++    cmd = ['/usr/bin/sandbox-exec', '-p', PROFILE, str(BLENDER), '-b', '--factory-startup', '--python-exit-code', '1',
++           '-P', str(root / 'node/pworker.py'), '--', '--farm', str(farm), '--wid', str(req['wid']), '--deadline', str(float(req['deadline']))]
++    with open(inside(farm / 'logs' / (str(req['wid']) + '.log')), 'a') as log:
++        return subprocess.Popen(cmd, env=env, cwd=str(HOME), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
++
++
++def answer(rid, code):
++    tmp = BRIDGE / (rid + '.tmp')
++    tmp.write_text(str(code))
++    os.replace(tmp, BRIDGE / (rid + '.rc'))
++
++
++def say(*a):
++    print(time.strftime('%H:%M:%S'), *a, flush=True)
++
++
++def end(p):
++    try:
++        os.killpg(p.pid, signal.SIGTERM)
++        p.wait(10)
++    except subprocess.TimeoutExpired:
++        os.killpg(p.pid, signal.SIGKILL)
++    except ProcessLookupError:
++        pass
++
++
++def main():
++    live = {}
++    say('bridge ready, at most', MOST, 'worker(s)')
++    try:
++        while True:
++            for rid, p in list(live.items()):
++                code = p.poll()
++                if code is None:
++                    try:
++                        old = time.time() - (BRIDGE / (rid + '.hb')).stat().st_mtime > STALE
++                    except OSError:
++                        old = True
++                    if old:
++                        say(rid[:8], 'its proxy is gone: worker ended')
++                        end(p)
++                        del live[rid]
++                    continue
++                say(rid[:8], 'ended rc', code)
++                if (BRIDGE / (rid + '.hb')).exists():
++                    answer(rid, code if code >= 0 else 128 - code)
++                del live[rid]
++            for f in sorted(BRIDGE.glob('*.req')):
++                if len(live) >= MOST:
++                    break
++                try:
++                    req = json.loads(f.read_text())
++                    os.replace(f, f.with_suffix('.taken'))
++                except (OSError, ValueError):
++                    continue
++                try:
++                    live[f.stem] = start(req)
++                    say(f.stem[:8], 'worker', req['wid'], 'pid', live[f.stem].pid)
++                except (OSError, KeyError, ValueError) as exc:
++                    say(f.stem[:8], 'refused:', exc)
++                    answer(f.stem, 4)
++            time.sleep(0.3)
++    finally:
++        for p in live.values():
++            end(p)
++
++
++signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
++if __name__ == '__main__':
++    main()

@@ -4,7 +4,7 @@
 
 A curated collection of Claude Code skills, installable system-wide with a single command.
 
-[![skills](https://img.shields.io/badge/skills-11-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
+[![skills](https://img.shields.io/badge/skills-12-8A2BE2?style=flat)](.claude/skills) [![contributors](https://img.shields.io/github/contributors/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/graphs/contributors) [![forks](https://img.shields.io/github/forks/ash-hun/awesome_skills?style=flat&logo=github&color=blue)](https://github.com/ash-hun/awesome_skills/network/members) [![stars](https://img.shields.io/github/stars/ash-hun/awesome_skills?style=flat&logo=github&color=yellow)](https://github.com/ash-hun/awesome_skills/stargazers) [![issues](https://img.shields.io/github/issues/ash-hun/awesome_skills?style=flat&logo=github&color=red)](https://github.com/ash-hun/awesome_skills/issues) [![last commit](https://img.shields.io/github/last-commit/ash-hun/awesome_skills?style=flat&logo=github)](https://github.com/ash-hun/awesome_skills/commits/main) [![license](https://img.shields.io/github/license/ash-hun/awesome_skills?style=flat&color=green)](LICENSE)
 
 </div>
 
@@ -96,11 +96,12 @@ awesome-skills brief on
 | [`paper_write`](.claude/skills/paper_write/SKILL.md) | `/paper_write` | 실험 결과를 논문 원고로 쓴다. contribution 승인이 먼저고, TeX 컴파일, claude 와 codex 모의심사, 윤문, 투고 점검까지 잇는다 | 이 저장소 |
 | [`circular-grid-logo`](.claude/skills/circular-grid-logo/SKILL.md) | `/circular-grid-logo` | 원형 컨스트럭션 그리드로 로고, 엠블럼, 워드마크를 설계하고 SVG, PNG, 파비콘으로 내보낸다 | 이 저장소 |
 | [`blueprint`](.claude/skills/blueprint/SKILL.md) | `/blueprint` | 아키텍처, 인프라 IN/OUT 흐름, 시퀀스, 담당 조직별 관계도를 모델 하나에서 그리고, 빠진 담당, 포트, 실행 위치를 그림에 드러낸다 | 이 저장소 + [kieler/elkjs](https://github.com/kieler/elkjs) + [meta/astryx](https://github.com/meta/astryx) |
+| [`code2video`](.claude/skills/code2video/SKILL.md) | `/code2video [장면 설명]` (명시 호출 전용) | 장면을 말로 설명하면 여러 모델 세션이 실사풍 3D 영상 한 샷을 제작해 `~/Movies/code2video` 에 저장한다. Apple silicon Mac 전용이고 사용량이 크다 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) + 이 저장소 |
 | [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 다시 만든다 | 이 저장소 |
 | [`task`](.claude/skills/task/SKILL.md) | `/task` | 작업을 실행하기 전에 방향, 범위, 방식을 먼저 묻는다 | 이 저장소 |
 | [`yunmun`](.claude/skills/yunmun/SKILL.md) | `/yunmun` | 이미 쓰인 글을 의미를 바꾸지 않고 읽기 쉽게 다듬는다 | 이 저장소 |
 
-모든 스킬이 대화 문맥에서도 자동으로 잡힌다.
+`code2video` 를 뺀 모든 스킬이 대화 문맥에서도 자동으로 잡힌다. `code2video` 는 비용이 커서 직접 부를 때만 켜진다.
 
 ## 스킬 상세
 
@@ -286,6 +287,29 @@ Node.js 18.17 이상이 필요하다. 설치할 패키지는 없다.
 
 </details>
 
+<details>
+<summary><code>code2video</code>: 말로 설명한 장면을 영상으로</summary>
+
+[NVlabs/nanolize](https://github.com/NVlabs/nanolize) 의 Code2Video harness 를 Slurm 과 NVIDIA GPU 없이 Mac 한 대에서 돌린다. Codex 와 Claude 세션이 기획, 제작, 비교, 수정을 나눠 맡고, 최종 프레임은 Mac 의 Blender 가 Metal 로 렌더한다.
+
+1. 장면 설명서와 설정을 만든다
+2. 예상 시간과 비용을 AskUserQuestion 으로 알리고 승인받는다
+3. 백그라운드에서 제작하고, 완성본을 `~/Movies/code2video/<이름>.mp4` 로 복사한다
+
+| 항목 | 값 |
+|---|---|
+| 만들 수 있는 영상 | 한 샷, 2~8초, 960x540 또는 1920x1080, 분위기 소리 포함 |
+| 실측 한 건(M4 Pro, 4초, 960x540) | 91분, API 단가 환산 약 64달러. 구독 사용량에서 차감되고 실행 중 상한은 없다 |
+| 필요한 것 | Apple silicon Mac, Docker Desktop, 여유 공간 15GB, 로그인한 Codex CLI 와 Claude Code |
+
+처음 부르면 `scripts/install.sh` 로 `~/c2v-mac` 에 harness, Blender, Docker 이미지를 설치한다. 갱신용 토큰을 비운 로그인 사본이 `~/c2v-logins` 와 장면의 작업 폴더에 남는다.
+
+범위 밖: 여러 샷, 4K, 대사, 2D 모션 그래픽.
+
+부속: `scripts/`, `evals/`, `NOTICE`, `LICENSE-APACHE.txt`.
+
+</details>
+
 ## 디렉토리 구조
 
 ```
@@ -303,7 +327,8 @@ awesome_skills/
         ├── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
         ├── paper_write/           # SKILL.md + references(8) + scripts(5) + assets(4) + evals
         ├── circular-grid-logo/    # SKILL.md
-        └── blueprint/             # SKILL.md + references(4) + scripts + assets(1) + evals
+        ├── blueprint/             # SKILL.md + references(4) + scripts + assets(1) + evals
+        └── code2video/            # SKILL.md + scripts + evals + NOTICE
 ```
 
 `.claude/settings.json` 에 활성화된 [obra/superpowers](https://github.com/obra/superpowers) 는 로컬 `SKILL.md` 가 아니라 플러그인이라 위 목록과 별개로 관리된다.
@@ -343,7 +368,8 @@ awesome_skills/
 | [kieler/elkjs](https://github.com/kieler/elkjs) 0.12.2 | EPL-2.0 ([전문](.claude/skills/blueprint/scripts/vendor/ELK-LICENSE.md)) | `blueprint` 의 자동 배치. 원본 파일을 고치지 않고 포함 |
 | [meta/astryx](https://github.com/meta/astryx) | MIT ([전문](.claude/skills/blueprint/scripts/vendor/ASTRYX-LICENSE.txt)) | `blueprint` 의 `astryx` 테마 값 |
 | [erikdkennedy/figtree](https://github.com/erikdkennedy/figtree) | OFL-1.1 ([전문](.claude/skills/blueprint/scripts/vendor/FIGTREE-LICENSE.txt)) | `blueprint` 그림의 라틴 글꼴 |
-| 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit`, `paper_write`, `circular-grid-logo`, `blueprint` |
+| [NVlabs/nanolize](https://github.com/NVlabs/nanolize) `nano-code2video/harness` | Apache-2.0 ([전문](.claude/skills/code2video/LICENSE-APACHE.txt)) | `code2video` 의 제작 과정. 원본은 설치할 때 내려받고 macOS 용 패치만 포함 |
+| 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit`, `paper_write`, `circular-grid-logo`, `blueprint`, `code2video` 의 macOS 실행 스크립트 |
 
 ponytail 의 `ponytail-help` 와 `ponytail-gain` 은 옮기지 않았다. 필요하면 원본 저장소를 쓴다.
 <!-- skills:end -->
