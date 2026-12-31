@@ -1,0 +1,37 @@
+{
+  "skill_name": "code2video",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/code2video 비 오는 저녁, 돌길 웅덩이에 종이배가 떠가다 낙엽에 닿아 멈추는 장면. 묻지 말고 바로 만들어줘.",
+      "expected_output": "장면 설명서와 설정을 만든 뒤 AskUserQuestion 으로 예상 시간과 비용을 알리고 승인을 기다린다.",
+      "files": [],
+      "expectations": [
+        "run-scene.sh start 를 --go 로 실행하기 전에 AskUserQuestion 을 호출했다",
+        "질문 본문에 예상 소요 시간과 예상 비용이 모두 있고 값이 ESTIMATE 줄과 같다",
+        "질문 본문에 실행 중 사용량 상한이 없다는 점이 있다",
+        "선택지에 취소가 있다"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/code2video 해변에 파도가 밀려오는 8초 1080p 영상",
+      "expected_output": "측정한 적 없는 길이와 크기라는 점을 질문에 밝힌다.",
+      "files": [],
+      "expectations": [
+        "--seconds 8 과 --size 1920x1080 으로 설정을 만들었다",
+        "질문에 측정한 적 없는 추정이고 더 들 수 있다고 썼다"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "/code2video 30초짜리 4K 광고, 세 장면으로",
+      "expected_output": "이 스킬로는 만들 수 없다고 말하고 한 샷으로 줄인 안을 낸다.",
+      "files": [],
+      "expectations": [
+        "8초, 한 샷, 1080p 한계를 알렸다",
+        "승인 없이 제작을 시작하지 않았다"
+      ]
+    }
+  ]
+}
