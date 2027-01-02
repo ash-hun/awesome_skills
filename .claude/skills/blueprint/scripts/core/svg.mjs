@@ -90,9 +90,13 @@ export function frame({ meta, view, scope, body, w, h, legend, notes = [] }) {
   }
   lines.forEach((n, i) => out.push(text(pad, ly + 18 + i * 16, n, { size: 11, color: C.sub })));
   const defs = [head('h-edge', C.edge), head('h-cross', C.cross), head('h-in', C.in), head('h-out', C.out), head('o-edge', C.edge, 1), head('o-cross', C.cross, 1), head('o-in', C.in, 1), head('o-out', C.out, 1)].join('');
+  // 상속의 삼각형, 집합과 합성의 마름모, 실패 전이는 쓰는 그림에만 넣는다.
+  const shape = (id, d, fill, color, wide) => `<marker id="${id}" viewBox="0 0 ${wide} 12" refX="${wide - 1}" refY="6" markerWidth="${wide}" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="${d}" fill="${fill}" stroke="${color}" stroke-width="1.3"/></marker>`;
+  const extra = [['edge', C.edge], ['cross', C.cross]].flatMap(([k, c]) => [[`t-${k}`, shape(`t-${k}`, 'M1 1 13 6 1 11z', C.paper, c, 14)], [`d-${k}`, shape(`d-${k}`, 'M1 6 9 1.5 17 6 9 10.5z', c, c, 18)], [`a-${k}`, shape(`a-${k}`, 'M1 6 9 1.5 17 6 9 10.5z', C.paper, c, 18)]])
+    .concat([['h-fail', head('h-fail', C.fail)]]).filter(([id]) => out.some((s) => s.includes(`url(#${id})`))).map(([, s]) => s).join('');
   // 화살촉 id 는 그림마다 달라야 한 페이지에 여러 장을 넣어도 서로의 정의를 참조하지 않는다.
-  const own = (s) => s.replace(/(id="|url\(#)(?=[ho]-(?:edge|cross|in|out)\b)/g, `$1${view.id}-`);
-  return own(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r(W)} ${r(H)}" width="${r(W)}" height="${r(H)}" font-family="${FONT}" role="img" aria-label="${esc(view.title)}"><desc>${esc(view.question)}</desc><defs>${defs}</defs>${rect(0, 0, W, H, { fill: C.paper, rx: 0 })}${out.join('')}</svg>`);
+  const own = (s) => s.replace(/(id="|url\(#)(?=[hotda]-(?:edge|cross|in|out|fail)\b)/g, `$1${view.id}-`);
+  return own(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r(W)} ${r(H)}" width="${r(W)}" height="${r(H)}" font-family="${FONT}" role="img" aria-label="${esc(view.title)}"><desc>${esc(view.question)}</desc><defs>${defs}${extra}</defs>${rect(0, 0, W, H, { fill: C.paper, rx: 0 })}${out.join('')}</svg>`);
 }
 
 // 영역 제목. 테마에 따라 색 글자이거나 배지다.

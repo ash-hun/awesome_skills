@@ -4,6 +4,7 @@
 import { COLLECTIONS, walkSteps } from './model.mjs';
 import { project } from './view.mjs';
 import { width, LINE } from './svg.mjs';
+import { ENTITY_VIEWS, checkEntities, checkEntityView, entityGaps } from './entity.mjs';
 
 const FIELDS = {
   owners: ['id', 'label', 'kind', 'contact', 'source', 'assumed'],
@@ -11,14 +12,18 @@ const FIELDS = {
   services: ['id', 'label', 'kind', 'zone', 'owner', 'part_of', 'tech', 'unit', 'ports', 'tags', 'source', 'assumed'],
   links: ['id', 'from', 'to', 'label', 'protocol', 'port', 'data', 'auth', 'mode', 'source', 'assumed'],
   features: ['id', 'label', 'service', 'owner', 'source', 'assumed'],
-  views: ['id', 'title', 'type', 'question', 'detail', 'group_by', 'focus', 'feature', 'include', 'order', 'direction', 'participants', 'steps'],
+  tables: ['id', 'label', 'service', 'columns', 'pk', 'source', 'assumed'],
+  classes: ['id', 'label', 'kind', 'service', 'fields', 'methods', 'extends', 'implements', 'uses', 'source', 'assumed'],
+  machines: ['id', 'label', 'service', 'field', 'by', 'states', 'transitions', 'main', 'source', 'assumed'],
+  views: ['id', 'title', 'type', 'machine', 'question', 'detail', 'group_by', 'focus', 'feature', 'include', 'order', 'direction', 'participants', 'steps'],
 };
-const REQUIRED = { owners: ['label'], zones: ['label'], services: ['label'], links: ['from', 'to', 'label'], features: ['label'], views: ['title', 'type', 'question'] };
+const REQUIRED = { owners: ['label'], zones: ['label'], services: ['label'], links: ['from', 'to', 'label'], features: ['label'], tables: ['label'], classes: ['label'], machines: ['label', 'states'], views: ['title', 'type', 'question'] };
 const ENUM = {
   zones: { kind: ['host', 'cluster', 'network', 'platform', 'external'] },
   services: { kind: ['actor', 'service', 'module', 'store', 'gateway', 'external'] },
   links: { mode: ['sync', 'async'] },
-  views: { type: ['structure', 'flow', 'sequence'], detail: ['rough', 'detail'], direction: ['horizontal', 'vertical'] },
+  classes: { kind: ['class', 'interface', 'abstract', 'enum', 'record'] },
+  views: { type: ['structure', 'flow', 'sequence', ...ENTITY_VIEWS], detail: ['rough', 'detail'], direction: ['horizontal', 'vertical'] },
 };
 
 export function checkModel(m) {
@@ -58,8 +63,11 @@ export function checkModel(m) {
     const open = m.inherited(l.to, 'ports').v;
     if (l.port && l.port !== '-' && Array.isArray(open) && open.length && !open.some((p) => String(p.port) === String(l.port))) errors.push(`${where('links', l)}: 포트 ${l.port} 를 부르지만 ${l.to} 는 ${open.map((p) => p.port).join(', ')} 만 연다`);
   }
+  errors.push(...checkEntities(m, where));
   if (!m.views.length) errors.push('views 가 비어 있다. 어떤 질문에 답할지 먼저 정한다');
   for (const v of m.views) {
+    if (ENTITY_VIEWS.includes(v.type)) { errors.push(...checkEntityView(m, v, where('views', v))); continue; }
+    if (v.machine) errors.push(`${where('views', v)}: machine 은 state 에만 쓴다`);
     ref('views', v, 'feature', 'features');
     for (const id of v.include ?? []) if (!m.service(id) && !m.zone(id)) errors.push(`${where('views', v)}: include "${id}" 가 services, zones 에 없다`);
     for (const id of v.order ?? []) if (!m.link(id)) errors.push(`${where('views', v)}: order "${id}" 가 links 에 없다`);
@@ -95,6 +103,7 @@ export function gapsOf(m, view) {
   const { nodes, links } = project(m, view);
   test('문서', '프로젝트명', m.fact(m.meta, 'project'), '어느 프로젝트의 그림인지 알 수 없다');
   test('문서', '작성자', m.fact(m.meta, 'author'), '그림이 틀렸을 때 알릴 사람이 없다');
+  if (ENTITY_VIEWS.includes(view.type)) { entityGaps(m, view, test, add); return out.filter((g, i) => out.findIndex((x) => x.target === g.target && x.field === g.field) === i); }
   const detailed = view.type === 'flow' || (view.type === 'structure' && view.detail === 'detail');
   if (view.feature) {
     const f = m.index.features.get(view.feature);
@@ -123,7 +132,7 @@ export function gapsOf(m, view) {
 }
 
 // 뷰마다 되풀이되는 빈칸을 사실 하나로 합치고, 틀렸을 때 다시 그릴 범위가 큰 순서로 세운다.
-const ORDER = ['프로젝트명', '작성자', '실행 위치', '소속 서비스', '포함된 서비스', '담당', '프로토콜', '포트', '여는 포트', '배포 단위', '기술스택'];
+const ORDER = ['프로젝트명', '작성자', '실행 위치', '소속 서비스', '포함된 서비스', '담당', '프로토콜', '포트', '여는 포트', '배포 단위', '기술스택', 'PK', '참조 대상', '키', '컬럼', '컬럼 타입', '전이', '전이 주체', '전이 조건', '나가는 전이', '들어오는 전이'];
 export function questionsOf(m, views) {
   const by = new Map();
   for (const g of views.flatMap((v) => gapsOf(m, v))) {

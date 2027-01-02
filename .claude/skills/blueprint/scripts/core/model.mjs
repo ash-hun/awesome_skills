@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const COLLECTIONS = ['owners', 'zones', 'services', 'links', 'features', 'views'];
+export const COLLECTIONS = ['owners', 'zones', 'services', 'links', 'features', 'tables', 'classes', 'machines', 'views'];
 
 export function load(input) {
   const files = fs.statSync(input).isDirectory()

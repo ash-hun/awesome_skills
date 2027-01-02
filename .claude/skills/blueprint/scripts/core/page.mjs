@@ -1,5 +1,6 @@
 // 그림과 표를 한 장의 HTML 로 묶는다. 외부 주소를 부르지 않는다.
 import { project } from './view.mjs';
+import { entitiesOf, referencesOf, classLinks, crossesEntity, byOf } from './entity.mjs';
 import { esc, FONT, THEME, infoOf } from './svg.mjs';
 
 const mark = (f, label) => (f.state === 'missing' ? '<b class="gap">미정</b>' : esc(label ?? f.v) + (f.state === 'assumed' ? ' <span class="gap">(추정)</span>' : ''));
@@ -9,6 +10,22 @@ function contracts(m, view) {
   if (!rows.length) return '';
   const side = (id) => { const s = m.service(id); if (s.kind === 'actor') return esc(s.label); const o = m.ownerOf(id); return `${esc(s.label)}<small>${mark(o, m.owner(o.v)?.label)}</small>`; };
   return `<h3>경계를 넘는 약속</h3><div class="scroll"><table><thead><tr><th>보내는 쪽</th><th>받는 쪽</th><th>용도</th><th>전달 내용</th><th>프로토콜</th><th>포트</th><th>인증</th></tr></thead><tbody>${rows.map((l) => `<tr><td>${side(l.from)}</td><td>${side(l.to)}</td><td>${esc(l.label)}</td><td>${l.data ? mark(m.fact(l, 'data')) : ''}</td><td>${mark(m.fact(l, 'protocol'))}</td><td>${l.port || view.type === 'flow' || (view.type === 'structure' && view.detail === 'detail') ? mark(m.fact(l, 'port')) : ''}</td><td>${l.auth ? mark(m.fact(l, 'auth')) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+const table = (title, heads, rows) => (rows.length ? `<h3>${title}</h3><div class="scroll"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '');
+
+// 데이터와 코드의 경계는 포트가 아니라 참조와 상태 변경이다.
+function entityTable(m, view) {
+  const owned = (id) => { const o = m.ownerOf(id); return `${esc(m.service(id).label)}<small>${mark(o, m.owner(o.v)?.label)}</small>`; };
+  if (view.type === 'state') {
+    const x = m.index.machines.get(view.machine), name = (id) => esc(x.states.find((s) => s.id === id).label ?? id);
+    return table('전이', ['이전', '다음', '계기', '조건', '바꾸는 쪽'], (x.transitions ?? []).map((t) => [name(t.from), name(t.to), mark(m.fact(t, 'label')), esc(t.guard ?? ''), byOf(x, t) ? owned(byOf(x, t)) + ((t.by ? t : x).assumed?.includes('by') ? ' <span class="gap">(추정)</span>' : '') : mark({ state: 'missing' })]));
+  }
+  if (!['erd', 'class'].includes(view.type)) return '';
+  const { items } = entitiesOf(m, view), get = new Map(items.map((x) => [x.id, x]));
+  const side = (x) => `${esc(x.label)}<small>${x.service ? owned(x.service) : mark({ state: 'missing' })}</small>`;
+  const rows = (view.type === 'erd' ? referencesOf(m, items) : classLinks(items)).filter((l) => crossesEntity(m, view, get.get(l.from), get.get(l.to)));
+  return table('경계를 넘는 참조', ['참조하는 쪽', '참조되는 쪽', '내용'], rows.map((l) => [side(get.get(l.from)), side(get.get(l.to)), view.type === 'erd' ? `${esc(l.columns.map((c, i) => `${c.name} → ${l.targets[i]}`).join(', '))}${l.fk ? ' (FK)' : ' (논리 참조)'}` : esc([l.kind, l.label].filter(Boolean).join(': '))]));
 }
 
 function gapTable(gaps) {
@@ -39,7 +56,7 @@ h3{font-size:15px;margin:22px 0 8px}table{border-collapse:collapse;width:100%;fo
 </style></head><body>
 <header><h1>${esc(m.meta.title)}</h1><p>${infoOf(m.meta).map((i) => `${i.name} ${mark({ v: i.value, state: i.state })}`).join(', ')}${m.meta.basis ? `, 근거 ${esc([].concat(m.meta.basis).join(', '))}` : ''}</p></header>
 <nav><div>${rendered.map(({ view }) => `<a href="#${esc(view.id)}">${esc(view.title)}</a>`).join('')}</div></nav>
-<main>${rendered.map(({ view, svg, gaps }) => `<section id="${esc(view.id)}"><div class="bar"><button data-a="full">실제 크기</button><button data-a="svg">SVG 저장</button><button data-a="png">PNG 저장</button></div><div class="pic">${svg}</div>${contracts(m, view)}${gapTable(gaps)}</section>`).join('')}</main>
+<main>${rendered.map(({ view, svg, gaps }) => `<section id="${esc(view.id)}"><div class="bar"><button data-a="full">실제 크기</button><button data-a="svg">SVG 저장</button><button data-a="png">PNG 저장</button></div><div class="pic">${svg}</div>${contracts(m, view)}${entityTable(m, view)}${gapTable(gaps)}</section>`).join('')}</main>
 <script>
 document.addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.a;if(!a)return;var s=e.target.closest('section'),p=s.querySelector('.pic'),v=p.querySelector('svg');
 if(a==='full'){e.target.textContent=p.classList.toggle('full')?'화면에 맞춤':'실제 크기';return}

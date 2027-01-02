@@ -6,7 +6,7 @@ const KO = "'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans C
 export const THEMES = {
   default: {
     font: `Pretendard, ${KO}`, face: '',
-    color: { ink: '#1c2430', sub: '#566173', line: '#8a94a6', box: '#8a94a6', edge: '#5b6577', paper: '#ffffff', halo: '#ffffff', onEdge: '#ffffff', cross: '#c2410c', in: '#1d6fd1', out: '#15803d',
+    color: { ink: '#1c2430', sub: '#566173', line: '#8a94a6', box: '#8a94a6', edge: '#5b6577', paper: '#ffffff', halo: '#ffffff', onEdge: '#ffffff', cross: '#c2410c', in: '#1d6fd1', out: '#15803d', fail: '#b42318',
       gap: '#9a5b00', gapBg: '#fff1d0', gapLine: '#e0a030', gapEdge: '#e0a030', guessBg: '#fff1d0', pillBg: '#eef1f5', pillLine: '#d3d9e2', service: '#ffffff', inner: 'rgba(255,255,255,.45)',
       frag: '#7a6bb0', fragInk: '#4f4287', fragFill: 'rgba(122,107,176,.05)', fragTag: '#ebe7f7', fragTagLine: '#7a6bb0', noteBg: '#fffbe6', noteLine: '#d8c98a', act: '#aab3c2', lane: '#aab3c2' },
     shape: { zone: 8, node: 6, frag: 4, tag: 3, titleBadge: false },
@@ -18,7 +18,7 @@ export const THEMES = {
   astryx: {
     font: `Figtree, ${KO}`, face: FIGTREE,
     color: { ink: '#000000' /* text-primary */, sub: '#474747' /* text-secondary */, line: '#919191', box: '#d4d4d4' /* border-emphasized */, edge: '#848484' /* data-neutral */, paper: '#ffffff' /* background-card */, halo: '#ffffff', onEdge: '#ffffff' /* on-accent */,
-      cross: '#1b1b1b' /* accent */, in: '#0067ce' /* text-info */, out: '#2f7d33' /* text-success */,
+      cross: '#1b1b1b' /* accent */, in: '#0067ce' /* text-info */, out: '#2f7d33' /* text-success */, fail: '#b42318' /* 테마 토큰이 아닌 값 */,
       gap: '#4b3900' /* on-warning-muted */, gapBg: '#fae19e' /* warning-muted */, gapLine: '#836700' /* border-warning */, gapEdge: 'none', guessBg: '#ffffff', pillBg: '#e2e2e2' /* background-gray */, pillLine: 'none', service: '#ffffff', inner: '#ffffff', innerLine: '#d4d4d4', tag: '#474747',
       frag: '#919191', fragInk: '#5c0e6c' /* text-purple */, fragFill: 'none', fragTag: '#f7d5ff' /* background-purple */, fragTagLine: 'none', noteBg: '#fae19e', noteLine: 'none', act: '#d4d4d4', lane: '#c6c6c6' /* track */ },
     shape: { zone: 12 /* radius-container */, node: 10 /* radius-element */, frag: 10, tag: 6 /* radius-inner */, titleBadge: true },
