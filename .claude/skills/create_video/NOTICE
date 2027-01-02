@@ -1,0 +1,27 @@
+create_video skill
+
+scripts/harness.patch is a modification of the nano code2video harness of NVlabs/nanolize
+(https://github.com/NVlabs/nanolize, commit 7971439b6313599fa9c301d46d97ddc61fea6276, folder nano-code2video/harness),
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES, Apache License 2.0 (LICENSE-APACHE.txt). The patch is under the same license.
+The harness itself is not part of this repository: scripts/install.sh downloads it.
+
+Changed for macOS:
+  kit/AGENTS.md, kit/cuda_setup.py, node/agent.py, node/box.sh, tests/more/tree_names.py
+Added:
+  node/metalproxy.py, tools/metal_bridge.py
+
+references/code-render.md, audio.md, blender.md, cpp.md, moderngl.md, python2d.md, threejs.md and assets/capture.cjs
+come from the nano-code2video skill of the same repository, Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES,
+Apache License 2.0 (LICENSE-APACHE.txt). Changed: code-render.md (title, file paths, a section for the Mac),
+python2d.md (font path), threejs.md (macOS sed syntax, Metal ANGLE).
+
+references/remotion-patterns.md, assets/theme.ts and assets/gen-sfx.mjs come from
+https://github.com/haidrrrry/claude-remotion-skill, Copyright (c) 2025 haidrrrry, MIT License
+(LICENSE-REMOTION-SKILL.txt). references/remotion.md and references/design.md are rewritten from the same source.
+Changed: remotion-patterns.md (easing on every interpolation, spring transitions, sound file names, notes on fps and
+length), theme.ts (a font with Hangul that loads itself), gen-sfx.mjs (arguments, seeded noise).
+
+Remotion itself is not part of this repository and has its own license: companies with more than 3 employees need a
+company license (https://www.remotion.dev/license).
+
+Everything else in this folder is under the MIT License of this repository. Not affiliated with or endorsed by NVIDIA.

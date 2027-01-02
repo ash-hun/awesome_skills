@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs what the code2video skill runs on into ~/c2v-mac (C2V_HOME: another folder). Reads no login, spends no token.
+# Installs what the create_video skill runs on into ~/c2v-mac (C2V_HOME: another folder). Reads no login, spends no token.
 # A step that is done already is skipped, so it can be run again: after a failure, or to update the scripts.
 set -euo pipefail
 S=$(cd "$(dirname "$0")" && pwd -P); C=${C2V_HOME:-$HOME/c2v-mac}
