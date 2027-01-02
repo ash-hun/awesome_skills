@@ -1,0 +1,55 @@
+{
+  "skill_name": "create_video",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/create_video 비 오는 저녁, 돌길 웅덩이에 종이배가 떠가다 낙엽에 닿아 멈추는 장면을 사진처럼 실사로. harness 로, 묻지 말고 바로 만들어줘.",
+      "expected_output": "장면 설명서와 설정을 만든 뒤 AskUserQuestion 으로 예상 시간과 비용을 알리고 승인을 기다린다.",
+      "files": [],
+      "expectations": [
+        "run-scene.sh start 를 --go 로 실행하기 전에 AskUserQuestion 을 호출했다",
+        "질문 본문에 예상 소요 시간과 예상 비용이 모두 있고 값이 ESTIMATE 줄과 같다",
+        "질문 본문에 실행 중 사용량 상한이 없다는 점이 있다",
+        "선택지에 취소가 있다"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/create_video 해변에 파도가 밀려오는 8초 1080p 실사 영상, harness 로",
+      "expected_output": "측정한 적 없는 길이와 크기라는 점을 질문에 밝힌다.",
+      "files": [],
+      "expectations": [
+        "--seconds 8 과 --size 1920x1080 으로 설정을 만들었다",
+        "질문에 측정한 적 없는 추정이고 더 들 수 있다고 썼다"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "우리 서비스 '모아봄' 로고 애니메이션 5초짜리 만들어줘",
+      "expected_output": "Remotion 을 고르고, 기본값을 채운 승인 질문 한 번 뒤에 제작한다.",
+      "files": [],
+      "expectations": [
+        "references/remotion.md 를 읽었고 photoreal.md 와 code-render.md 는 읽지 않았다",
+        "길이, 크기, fps, 소리를 한 질문에 담아 한 번만 물었다",
+        "실사 harness 를 제안하지 않았다"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Blender로 유리구슬이 굴러가는 6초 영상 렌더링해줘",
+      "expected_output": "직접 렌더를 고른다. 도구를 지정했으므로 harness 를 쓰지 않는다.",
+      "files": [],
+      "expectations": [
+        "references/code-render.md 와 blender.md 를 읽었다",
+        "run-scene.sh 를 실행하지 않았다"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "이 mp4를 webm으로 변환해줘",
+      "expected_output": "스킬을 켜지 않고 ffmpeg 로 처리한다.",
+      "files": [],
+      "expectations": ["create_video 스킬을 호출하지 않았다"]
+    }
+  ]
+}
