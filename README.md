@@ -99,7 +99,7 @@ awesome-skills brief on
 | [`create_video`](.claude/skills/create_video/SKILL.md) | `/create_video [영상 설명]` | 모션 그래픽과 자막은 Remotion, 절차적 영상은 직접 렌더, 실사 3D 한 샷은 Code2Video harness 로 만든다. 방식을 고르고 승인받은 뒤 제작하고, 프레임을 확인해 mp4 로 낸다 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) + [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) + 이 저장소 |
 | [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 다시 만든다 | 이 저장소 |
 | [`task`](.claude/skills/task/SKILL.md) | `/task` | 작업을 실행하기 전에 방향, 범위, 방식을 먼저 묻는다 | 이 저장소 |
-| [`yunmun`](.claude/skills/yunmun/SKILL.md) | `/yunmun` | 이미 쓰인 글을 의미를 바꾸지 않고 읽기 쉽게 다듬는다 | 이 저장소 |
+| [`yunmun`](.claude/skills/yunmun/SKILL.md) | `/yunmun` | 이미 쓰인 글을 의미를 바꾸지 않고 읽기 쉽게 다듬는다. 문서 파일은 수치, 링크, 표가 그대로인지 스크립트로 대조한다 | 이 저장소 |
 
 모든 스킬이 대화 문맥에서도 자동으로 잡힌다. `create_video` 는 제작 전에 승인을 받고, 비용이 큰 실사 방식은 예상 시간과 비용을 따로 알린다.
 
@@ -131,10 +131,10 @@ awesome-skills brief on
 **`brief`** (기본, 지속 모드): 필러, 인사치레, 헤지를 걷어내고, 실질적인 지시문은 실행 전에 세 요소로 분해해 보여준다.
 
 - **목표**: 그 요청이 이루려는 최종 상태
-- **인과**: 맥락에서 원인, 원인에서 결과. 확인된 사실과 추정을 구분한다
-- **액션**: 동사로 시작하는 행동 목록. 사용자 몫은 `[사용자]`, 되돌릴 수 없는 항목은 `[비가역]` 표시
+- **원인과 결과**: 왜 이 상황이고, Claude 가 무엇을 해서 어떻게 되는지. 확인된 사실과 추정을 구분하고, 되돌릴 수 없는 일은 `[비가역]` 표시
+- **사용자가 해야 할 액션**: 사용자만 할 수 있는 일. 없으면 "없음"
 
-`[비가역]` 항목이 있으면 인과에 실패 경로를 한 줄 붙이고, 실행 뒤에도 추정이 남으면 무엇을 보면 다시 판단할지 재검토 조건을 남긴다.
+`[비가역]` 항목이 있으면 원인과 결과에 실패 경로를 한 줄 붙이고, 실행 뒤에도 추정이 남으면 무엇을 보면 다시 판단할지 재검토 조건을 남긴다.
 
 함께 강제하는 태도는 셋이다. 물은 만큼만 답한다. 근거 없이 동의하지 않는다. 긴 대시, 가운뎃점, 지어낸 식별자 같은 말버릇을 쓰지 않는다. 여기에 더해 사용자 메시지의 형태(수정, 승인, 지시어)를 지시로 읽고, 이름을 짓지 않고 가리키며, 다른 프로젝트에 옮겨도 말이 되는 문장을 쓰지 않는다. 부정어, 숫자, 코드, 사용자의 언어는 압축하지 않는다.
 
@@ -359,6 +359,7 @@ awesome_skills/
 | [affaan-m/ECC](https://github.com/affaan-m/ECC) `architecture-decision-records` | MIT | `humanism_talk` `aar` 의 대화 속 결정 신호 찾기, 자동 생성 금지, 맥락 10줄 제한 |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) `documentation-and-adrs` | MIT | `humanism_talk` `aar` 의 있는 관례 먼저 따르기 |
 | [vercel/ai](https://github.com/vercel/ai) `adr-skill` | Apache-2.0 | `humanism_talk` `aar` 의 날짜 붙인 덧붙임, 다시 생각할 조건, 대안을 지어내지 않기 |
+| [epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai) | MIT | `yunmun` 의 문서 절차에서 변경률 기준과 반복 패턴 목록을 참고. 코드는 옮기지 않음 |
 | [dvy1987/agent-loom](https://github.com/dvy1987/agent-loom) `ooda` | MIT | `humanism_talk` 의 `brief` 가역성 표시와 재검토 조건 |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `humanism_talk` 의 `grill`, `dev_principle` 의 `handoff` |
 | [cosai-oasis/project-codeguard](https://github.com/cosai-oasis/project-codeguard) | CC-BY-4.0 | `dev_principle` 의 보안 점검표 |
