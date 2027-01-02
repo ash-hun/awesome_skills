@@ -1,0 +1,72 @@
+{
+  "meta": { "title": "주문 데이터 설계도", "project": "shop-order", "author": "김주문", "updated": "2026-01-15", "basis": ["가상의 예시"] },
+  "owners": [
+    { "id": "order", "label": "주문팀" },
+    { "id": "member", "label": "회원팀" }
+  ],
+  "zones": [{ "id": "data", "label": "subnet-data", "kind": "network" }, { "id": "app", "label": "EKS shop-app", "kind": "cluster" }],
+  "services": [
+    { "id": "member-db", "label": "회원 DB", "kind": "store", "zone": "data", "owner": "member" },
+    { "id": "order-db", "label": "주문 DB", "kind": "store", "zone": "data", "owner": "order" },
+    { "id": "api", "label": "주문 API", "kind": "service", "zone": "app", "owner": "order" },
+    { "id": "worker", "label": "결제 확인 워커", "kind": "module", "part_of": "api" }
+  ],
+  "tables": [
+    { "id": "members", "label": "members", "service": "member-db", "columns": [
+      { "name": "id", "type": "bigint", "key": "pk" },
+      { "name": "email", "type": "varchar(255)", "key": "uk" },
+      { "name": "referrer_id", "type": "bigint", "key": "fk", "ref": "members.id", "null": true }
+    ] },
+    { "id": "orders", "label": "orders", "service": "order-db", "columns": [
+      { "name": "id", "type": "bigint", "key": "pk" },
+      { "name": "member_id", "type": "bigint", "ref": "members.id" },
+      { "name": "status", "type": "varchar(16)" },
+      { "name": "total_amount", "type": "numeric(12,2)" },
+      { "name": "created_at" }
+    ] },
+    { "id": "order_items", "label": "order_items", "service": "order-db", "columns": [
+      { "name": "order_id", "type": "bigint", "key": ["pk", "fk"], "ref": "orders.id" },
+      { "name": "line_no", "type": "int", "key": "pk" },
+      { "name": "sku", "type": "varchar(64)" },
+      { "name": "quantity", "type": "int" }
+    ] },
+    { "id": "shipments", "label": "shipments", "service": "order-db", "columns": [
+      { "name": "id", "type": "bigint", "key": "pk" },
+      { "name": "order_id", "type": "bigint", "key": ["fk", "uk"], "ref": "orders.id", "assumed": ["key"] },
+      { "name": "tracking_no", "type": "varchar(64)", "null": true }
+    ] }
+  ],
+  "machines": [
+    { "id": "order-status", "label": "주문 상태", "service": "api", "field": "orders.status", "by": "api",
+      "main": ["PENDING", "PAID", "SHIPPED", "DELIVERED"],
+      "states": [
+        { "id": "PENDING", "kind": "start", "note": "결제 대기" },
+        { "id": "PAID", "kind": "active", "note": "출고 준비" },
+        { "id": "SHIPPED", "kind": "active", "note": "배송 중" },
+        { "id": "DELIVERED", "kind": "end" },
+        { "id": "FAILED", "kind": "fail", "note": "결제 실패" },
+        { "id": "CANCELLED", "kind": "end", "note": "고객 취소" }
+      ],
+      "transitions": [
+        { "from": "PENDING", "to": "PAID", "label": "payment SUCCEEDED", "by": "worker" },
+        { "from": "PENDING", "to": "FAILED", "label": "Timeout 300s", "by": "worker" },
+        { "from": "PENDING", "to": "CANCELLED", "label": "POST /orders/{id}/cancel" },
+        { "from": "PAID", "to": "CANCELLED", "label": "POST /orders/{id}/cancel", "guard": "shipment 없음" },
+        { "from": "PAID", "to": "SHIPPED", "label": "shipment created" },
+        { "from": "SHIPPED", "to": "DELIVERED" }
+      ] }
+  ],
+  "classes": [
+    { "id": "checkout", "label": "CheckoutService", "service": "api", "fields": ["-gateway: PaymentGateway"], "methods": ["+place(order: Order): OrderId"], "uses": [{ "to": "gateway", "label": "결제 요청" }, { "to": "order", "kind": "dependency", "label": "저장" }] },
+    { "id": "gateway", "label": "PaymentGateway", "kind": "interface", "service": "api", "methods": ["+authorize(amount: Money): PaymentId"] },
+    { "id": "pg", "label": "PgGateway", "service": "api", "fields": ["-timeout: Duration"], "implements": "gateway" },
+    { "id": "fake", "label": "FakeGateway", "service": "api", "implements": "gateway" },
+    { "id": "order", "label": "Order", "service": "api", "fields": ["+id: OrderId", "+status: OrderStatus"], "uses": [{ "to": "item", "kind": "composition" }] },
+    { "id": "item", "label": "OrderItem", "kind": "record", "service": "api", "fields": ["+sku: str", "+quantity: int"] }
+  ],
+  "views": [
+    { "id": "order-erd", "title": "주문 ERD", "type": "erd", "question": "주문 데이터는 어느 DB 에 있고 회원 데이터와 무엇으로 이어지나?" },
+    { "id": "order-state", "title": "주문 상태 전이", "type": "state", "machine": "order-status", "question": "주문 상태는 언제 누가 바꾸나?" },
+    { "id": "payment-class", "title": "결제 연동 클래스", "type": "class", "question": "결제대행사를 바꾸면 어느 클래스를 고치나?" }
+  ]
+}

@@ -12,6 +12,7 @@ import { context } from './core/context.mjs';
 import { checkModel, gapsOf, questionsOf, longLabels } from './core/check.mjs';
 import { renderMap } from './core/map.mjs';
 import { renderSequence } from './core/sequence.mjs';
+import { renderEntities, renderState } from './core/entity-svg.mjs';
 import { page } from './core/page.mjs';
 import { useTheme, standalone } from './core/svg.mjs';
 import { THEMES } from './core/themes.mjs';
@@ -24,6 +25,8 @@ if (!['context', 'questions', 'check', 'build'].includes(cmd) || !input) usage('
 if (!fs.existsSync(input)) usage(`${input} 이 없다`);
 const out = opt('--out');
 if (cmd === 'build' && !out) usage('build 에는 --out 이 필요하다');
+
+const RENDER = { sequence: renderSequence, erd: renderEntities, class: renderEntities, state: renderState };
 
 const theme = args.includes('--theme') ? opt('--theme') ?? '' : undefined;
 if (theme !== undefined && !Object.hasOwn(THEMES, theme)) usage(`테마 "${theme}" 가 없다. 있는 테마: ${Object.keys(THEMES).join(', ')}`);
@@ -41,8 +44,8 @@ const only = opt('--view');
 const views = model.views.filter((v) => !only || v.id === only);
 if (!views.length) usage(`뷰 "${only}" 가 없다. 있는 뷰: ${model.views.map((v) => v.id).join(', ')}`);
 if (cmd === 'questions') { console.log(JSON.stringify(questionsOf(model, views), null, 2)); process.exit(0); }
-// 명령의 방향은 모델에 적힌 방향보다 앞선다. 시퀀스는 방향이 없다.
-const turned = (v) => (direction && v.type !== 'sequence' ? { ...v, direction } : v);
+// 명령의 방향은 모델에 적힌 방향보다 앞선다. 시퀀스와 ERD 는 방향이 없다.
+const turned = (v) => (direction && !['sequence', 'erd'].includes(v.type) ? { ...v, direction } : v);
 const results = views.map(turned).map((view) => ({ view, gaps: gapsOf(model, view) }));
 const strict = args.includes('--strict');
 const total = results.reduce((a, x) => a + x.gaps.length, 0);
@@ -50,7 +53,7 @@ const total = results.reduce((a, x) => a + x.gaps.length, 0);
 if (cmd === 'build' && !(strict && total)) {
   for (const x of results) {
     const notes = x.gaps.length ? [`확인이 필요한 항목 ${x.gaps.length}개`] : [];
-    x.svg = x.view.type === 'sequence' ? renderSequence(model, x.view, notes) : await renderMap(model, x.view, notes);
+    x.svg = await (RENDER[x.view.type] ?? renderMap)(model, x.view, notes);
   }
   fs.mkdirSync(out, { recursive: true });
   for (const x of results) fs.writeFileSync(path.join(out, `${x.view.id}.svg`), standalone(x.svg));

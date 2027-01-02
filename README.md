@@ -95,7 +95,7 @@ awesome-skills brief on
 | [`research_kit`](.claude/skills/research_kit/SKILL.md) | `/research_kit` | 가설 하나를 조사, 설계, 검증, 평가, 판단 다섯 단계로 확인하고 고정 템플릿의 실험 보고서를 낸다 | 이 저장소 + Anthropic `deep-research` |
 | [`paper_write`](.claude/skills/paper_write/SKILL.md) | `/paper_write` | 실험 결과를 논문 원고로 쓴다. contribution 승인이 먼저고, TeX 컴파일, claude 와 codex 모의심사, 윤문, 투고 점검까지 잇는다 | 이 저장소 |
 | [`circular-grid-logo`](.claude/skills/circular-grid-logo/SKILL.md) | `/circular-grid-logo` | 원형 컨스트럭션 그리드로 로고, 엠블럼, 워드마크를 설계하고 SVG, PNG, 파비콘으로 내보낸다 | 이 저장소 |
-| [`blueprint`](.claude/skills/blueprint/SKILL.md) | `/blueprint` | 아키텍처, 인프라 IN/OUT 흐름, 시퀀스, 담당 조직별 관계도를 모델 하나에서 그리고, 빠진 담당, 포트, 실행 위치를 그림에 드러낸다 | 이 저장소 + [kieler/elkjs](https://github.com/kieler/elkjs) + [meta/astryx](https://github.com/meta/astryx) |
+| [`blueprint`](.claude/skills/blueprint/SKILL.md) | `/blueprint` | 아키텍처, 인프라 IN/OUT 흐름, 시퀀스, 담당 조직별 관계도, ERD, 상태도, 클래스도를 모델 하나에서 그리고, 빠진 담당, 포트, 실행 위치를 그림에 드러낸다 | 이 저장소 + [kieler/elkjs](https://github.com/kieler/elkjs) + [meta/astryx](https://github.com/meta/astryx) |
 | [`create_video`](.claude/skills/create_video/SKILL.md) | `/create_video [영상 설명]` | 모션 그래픽과 자막은 Remotion, 절차적 영상은 직접 렌더, 실사 3D 한 샷은 Code2Video harness 로 만든다. 방식을 고르고 승인받은 뒤 제작하고, 프레임을 확인해 mp4 로 낸다 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) + [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) + 이 저장소 |
 | [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 다시 만든다 | 이 저장소 |
 | [`task`](.claude/skills/task/SKILL.md) | `/task` | 작업을 실행하기 전에 방향, 범위, 방식을 먼저 묻는다 | 이 저장소 |
@@ -276,14 +276,17 @@ PNG 출력에는 `rsvg-convert`, ICO 출력에는 Pillow 가 필요하다.
 | `structure` | 무엇이 어디에 있고 무엇을 주고받나. 러프와 상세, 담당 조직별 묶음, 호출 순서 번호 |
 | `flow` | 무엇이 들어오고 나가며 어느 포트를 열어야 하나 |
 | `sequence` | 이 기능은 누가 누구를 어떤 순서로 부르나 |
+| `erd` | 어떤 데이터가 어느 DB 에 있고 무엇으로 이어지나. FK 제약과 논리 참조를 구분한다 |
+| `state` | 상태는 언제 누가 바꾸나. 빠져나갈 수 없는 상태를 드러낸다 |
+| `class` | 이 코드를 바꾸면 어느 클래스가 걸리나 |
 
 `scripts/blueprint.mjs` 의 명령은 `context`(읽을 파일 찾기), `questions`(물을 빈칸), `check`(모순과 누락 검사), `build`(SVG 와 `index.html` 생성) 넷이다. 모델은 `docs/blueprint/model/`, 그림은 `docs/blueprint/out/` 에 둔다. `--strict` 를 켜면 미정이나 추정이 남았을 때 종료 코드 2 로 끝난다.
 
 Node.js 18.17 이상이 필요하다. 설치할 패키지는 없다.
 
-범위 밖: 상태 전이도, ERD, 클래스도(Mermaid 로 대신 그린다), 숫자 차트, 화면 시안, 실제 코드나 인프라와 모델이 같은지에 대한 증명.
+범위 밖: 타임라인, 간트, 트리, 코드 의존 분석, 숫자 차트, 화면 시안, 실제 코드나 인프라와 모델이 같은지에 대한 증명.
 
-부속: `references/` 4개, `scripts/`(외부 코드는 `scripts/vendor/`), `assets/` 1개, `evals/`.
+부속: `references/` 5개, `scripts/`(외부 코드는 `scripts/vendor/`), `assets/` 2개, `evals/`.
 
 </details>
 
@@ -325,7 +328,7 @@ awesome_skills/
         ├── research_kit/          # SKILL.md + references(6) + assets(7) + scripts(1) + evals
         ├── paper_write/           # SKILL.md + references(8) + scripts(5) + assets(4) + evals
         ├── circular-grid-logo/    # SKILL.md
-        ├── blueprint/             # SKILL.md + references(4) + scripts + assets(1) + evals
+        ├── blueprint/             # SKILL.md + references(5) + scripts + assets(2) + evals
         └── create_video/          # SKILL.md + references(11) + assets(3) + scripts + evals + NOTICE
 ```
 
@@ -365,6 +368,7 @@ awesome_skills/
 | Anthropic `deep-research` 스킬 (Claude 내장) | 미확인 | `research_kit` 의 full 조사 절차. 원문을 옮기지 않고 다시 씀 |
 | [kieler/elkjs](https://github.com/kieler/elkjs) 0.12.2 | EPL-2.0 ([전문](.claude/skills/blueprint/scripts/vendor/ELK-LICENSE.md)) | `blueprint` 의 자동 배치. 원본 파일을 고치지 않고 포함 |
 | [meta/astryx](https://github.com/meta/astryx) | MIT ([전문](.claude/skills/blueprint/scripts/vendor/ASTRYX-LICENSE.txt)) | `blueprint` 의 `astryx` 테마 값 |
+| [tt-a1i/archify](https://github.com/tt-a1i/archify) 3.5 | Apache-2.0 | `blueprint` 의 ERD, 상태도, 클래스도에서 다룰 표기 항목을 참고. 코드는 옮기지 않고 다시 씀 |
 | [erikdkennedy/figtree](https://github.com/erikdkennedy/figtree) | OFL-1.1 ([전문](.claude/skills/blueprint/scripts/vendor/FIGTREE-LICENSE.txt)) | `blueprint` 그림의 라틴 글꼴 |
 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) `nano-code2video` | Apache-2.0 ([전문](.claude/skills/create_video/LICENSE-APACHE.txt)) | `create_video` 의 직접 렌더와 실사 harness. harness 원본은 설치할 때 내려받고 macOS 용 패치만 포함 |
 | [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) | MIT ([전문](.claude/skills/create_video/LICENSE-REMOTION-SKILL.txt)) | `create_video` 의 Remotion 부품, 디자인 기준, 효과음 합성 |

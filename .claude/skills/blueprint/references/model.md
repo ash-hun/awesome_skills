@@ -2,7 +2,7 @@
 
 모델을 새로 쓰거나 고칠 때 읽는다. 완성된 예시는 `assets/example.json` 이다.
 
-최상위 항목은 `meta`, `owners`, `zones`, `services`, `links`, `features`, `views` 다. 여러 파일에 나눠 적어도 합쳐서 읽는다. 표에 없는 필드는 오타로 보고 막는다. 굵은 필드는 없으면 그리지 않는다.
+최상위 항목은 `meta`, `owners`, `zones`, `services`, `links`, `features`, `views` 다. ERD, 상태도, 클래스도에 쓰는 `tables`, `machines`, `classes` 는 `model-data.md` 에 있다. 여러 파일에 나눠 적어도 합쳐서 읽는다. 표에 없는 필드는 오타로 보고 막는다. 굵은 필드는 없으면 그리지 않는다.
 
 ## 모르는 값과 짐작한 값
 

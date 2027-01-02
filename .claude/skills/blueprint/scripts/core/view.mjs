@@ -1,5 +1,6 @@
 // 뷰 = 모델의 투영. 어떤 요소와 연결이 그려지는지만 정한다. 좌표는 모른다.
 import { walkSteps } from './model.mjs';
+import { ENTITY_VIEWS } from './entity.mjs';
 
 // 시퀀스의 화살표를 줄인다. 지우지 않고 다른 자리로 옮긴다.
 //   바로 돌아오는 응답은 요청 화살표의 둘째 줄이 된다.
@@ -94,6 +95,7 @@ export function tagsOf(m, view, id) {
 }
 
 export function project(m, view) {
+  if (ENTITY_VIEWS.includes(view.type)) return { nodes: [], links: [], hidden: 0 };
   if (view.type === 'sequence') {
     const nodes = participantsOf(m, view);
     const links = [];

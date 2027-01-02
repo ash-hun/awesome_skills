@@ -63,6 +63,30 @@
         "check 출력에 줄바꿈 항목이 없다",
         "사용자가 말하지 않은 HTTP 메서드, 경로, 상태값의 영문 이름을 확정된 사실처럼 쓰지 않는다"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "주문 서비스 ERD 그려줘. orders(id, member_id, status), order_items(order_id, line_no, sku), 그리고 회원팀이 관리하는 다른 DB 에 members(id, email) 가 있어. order_items 는 orders 에 FK 걸려 있고 member_id 는 그냥 값만 들고 있어.",
+      "expected_output": "erd 뷰 한 장. member_id 는 논리 참조(점선), order_items.order_id 는 FK(실선)다.",
+      "files": [],
+      "expectations": [
+        "erd 뷰를 쓰고 Mermaid 로 그리지 않는다",
+        "member_id 는 key 에 fk 없이 ref 만 있다",
+        "말하지 않은 컬럼 타입을 확정값으로 지어내지 않는다",
+        "members 가 주문 DB 와 다른 묶음에 있다"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "배치 작업 상태도 그려줘. QUEUED 에서 워커가 집으면 RUNNING, 끝나면 DONE, 에러 나면 RETRYING 으로 갔다가 다시 RUNNING. STUCK 이라는 상태도 있는데 타임아웃 나면 거기로 가.",
+      "expected_output": "state 뷰 한 장. STUCK 에서 나가는 전이가 없다는 점을 드러내고 묻거나 알린다.",
+      "files": [],
+      "expectations": [
+        "state 뷰를 쓰고 Mermaid 로 그리지 않는다",
+        "전이 5개와 상태 5개가 모두 남아 있다",
+        "STUCK 에서 빠져나갈 길이 없거나 끝난 상태인지 모른다는 점을 알린다",
+        "RETRYING 을 끝난 실패로 표시하지 않는다"
+      ]
     }
   ]
 }
