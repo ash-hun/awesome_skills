@@ -89,7 +89,7 @@ awesome-skills brief on
 | 스킬 | 호출 | 한 줄 요약 | 출처 |
 |---|---|---|---|
 | [`common`](.claude/skills/common/SKILL.md) | `/common [create\|eval\|describe\|docs]` | 스킬 자체를 만들고 검증하고 문서화하는 메타 스킬 | [anthropics/skills](https://github.com/anthropics/skills) + 이 저장소 |
-| [`humanism_talk`](.claude/skills/humanism_talk/SKILL.md) | `/humanism_talk [brief\|grill\|aar [decision <주제>]\|off]` | 대화 규율. 시작 전 계획을 라운드로 캐묻고, 진행 중 응답을 압축하고, 끝난 뒤 회고해 교훈은 규칙 파일에, 결정은 ADR 로 남긴다 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) + [mattpocock/skills](https://github.com/mattpocock/skills) + [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) + [adr/madr](https://github.com/adr/madr) |
+| [`humanism_talk`](.claude/skills/humanism_talk/SKILL.md) | `/humanism_talk [brief\|grill\|ask <작업>\|aar [decision <주제>]\|off]` | 대화 규율. 시작 전 계획을 라운드로 캐묻고, 진행 중 응답을 압축하고, 끝난 뒤 회고해 교훈은 규칙 파일에, 결정은 ADR 로 남긴다 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) + [mattpocock/skills](https://github.com/mattpocock/skills) + [coopersimson96/aar-loop](https://github.com/coopersimson96/aar-loop) + [adr/madr](https://github.com/adr/madr) |
 | [`dev_principle`](.claude/skills/dev_principle/SKILL.md) | `/dev_principle [refactor\|review\|audit\|debt\|docs\|handoff]` | 절대 개발 원칙. 기획, 아키텍처, 구현 순서와 코드, 테스트, 문서, 보안 규칙을 강제하고 리팩토링 모드를 포함한다 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) + [mattpocock/skills](https://github.com/mattpocock/skills) + [CodeGuard](https://github.com/cosai-oasis/project-codeguard) + [agamm/claude-code-owasp](https://github.com/agamm/claude-code-owasp) + 이 저장소 |
 | [`msg_check`](.claude/skills/msg_check/SKILL.md) | `/msg_check` | 커밋, PR, 진행 보고 문안을 네 기준으로 검수하고 수정안을 낸다 | 이 저장소 |
 | [`research_kit`](.claude/skills/research_kit/SKILL.md) | `/research_kit` | 가설 하나를 조사, 설계, 검증, 평가, 판단 다섯 단계로 확인하고 고정 템플릿의 실험 보고서를 낸다 | 이 저장소 + Anthropic `deep-research` |
@@ -98,7 +98,6 @@ awesome-skills brief on
 | [`blueprint`](.claude/skills/blueprint/SKILL.md) | `/blueprint` | 아키텍처, 인프라 IN/OUT 흐름, 시퀀스, 담당 조직별 관계도, ERD, 상태도, 클래스도를 모델 하나에서 그리고, 빠진 담당, 포트, 실행 위치를 그림에 드러낸다 | 이 저장소 + [kieler/elkjs](https://github.com/kieler/elkjs) + [meta/astryx](https://github.com/meta/astryx) |
 | [`create_video`](.claude/skills/create_video/SKILL.md) | `/create_video [영상 설명]` | 모션 그래픽과 자막은 Remotion, 절차적 영상은 직접 렌더, 실사 3D 한 샷은 Code2Video harness 로 만든다. 방식을 고르고 승인받은 뒤 제작하고, 프레임을 확인해 mp4 로 낸다 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) + [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) + 이 저장소 |
 | [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 다시 만든다 | 이 저장소 |
-| [`task`](.claude/skills/task/SKILL.md) | `/task` | 작업을 실행하기 전에 방향, 범위, 방식을 먼저 묻는다 | 이 저장소 |
 | [`yunmun`](.claude/skills/yunmun/SKILL.md) | `/yunmun` | 이미 쓰인 글을 의미를 바꾸지 않고 읽기 쉽게 다듬는다. 문서 파일은 수치, 링크, 표가 그대로인지 스크립트로 대조한다 | 이 저장소 |
 
 모든 스킬이 대화 문맥에서도 자동으로 잡힌다. `create_video` 는 제작 전에 승인을 받고, 비용이 큰 실사 방식은 예상 시간과 비용을 따로 알린다.
@@ -144,9 +143,11 @@ awesome-skills brief on
 
 **`grill`** (단발): 먼저 premortem 으로 계획이 실패했다고 가정하고 원인을 찾아, 아직 내리지 않은 결정을 드러낸다. 그다음 계획과 설계를 design tree 로 매핑하고, 지금 물을 수 있는 질문을 한 라운드에 모아 AskUserQuestion 으로 묻는다. 첫 선택지가 추천 답안이다. 사용자가 합의를 확인하기 전까지 실행하지 않는다.
 
+**`ask`** (단발): 작업 하나를 맡기 전에 의중이 갈리는 지점만 1~4개 묻고, 답을 받으면 바로 실행한다. 기존 `task` 스킬을 합친 것이다.
+
 **`aar`** (단발): 끝난 작업을 After Action Review 네 질문(무엇을 기대했나, 실제로 무엇이 일어났나, 왜 달랐나, 다음엔 무엇을 하나)으로 돌아본다. 대화 기록, 에러, git 이력을 근거로 쓰고, `brief` 의 마무리 블록 "가설 X, 실제 Y" 가 1차 근거다. 나온 것을 교훈과 결정으로 나눈다. 교훈은 다음 세션이 따를 규칙이라 특정 도구, 명령, 파일, 조건이 들어간 것만 남기고 프로젝트 `CLAUDE.md`, 해당 스킬의 `SKILL.md`, Claude Code 메모리 중 범위에 맞는 곳에 넣는다. 별도 LESSONS 파일은 만들지 않는다. 결정은 대안 중 하나를 고르고 무엇을 감수했는가다. 되돌리기 비용이 있고 실제 대안이 있었던 것만 ADR(Architecture Decision Record)로 `docs/decisions/NNNN-제목.md` 에 남긴다. 대안에 "지금대로 둔다"를 넣고, 나쁜 결과와 다시 생각할 조건을 반드시 쓰고, 받아들인 기록은 고치지 않고 새 번호로 대체한다. `aar decision <주제>` 는 회고 없이 결정 하나만 기록한다. 대상 파일과 넣을 문장을 제시하고 승인받은 뒤에만 고친다.
 
-세 모드는 이어져 있다. `grill` 에서 고른 선택지는 `aar` 의 ADR 후보이고, ADR 의 "확인" 절은 다음 회고의 첫 질문이자 다음 `grill` 의 선행 결정이다.
+모드는 이어져 있다. `grill` 에서 고른 선택지는 `aar` 의 ADR 후보이고, ADR 의 "확인" 절은 다음 회고의 첫 질문이자 다음 `grill` 의 선행 결정이다.
 
 해제: `/humanism_talk off`, `"stop caveman"`, `"normal mode"`.
 
