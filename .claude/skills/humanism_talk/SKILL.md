@@ -1,15 +1,17 @@
 ---
 name: humanism_talk
 description: >
-  사람과 주고받는 대화의 규율. 세 모드가 작업의 세 시점을 덮는다. `brief` 는 응답을 압축하고
+  사람과 주고받는 대화의 규율. 시작 전, 진행 중, 끝난 뒤를 네 모드로 덮는다. `brief` 는 응답을 압축하고
   모든 지시문을 목표, 원인과 결과, 사용자가 해야 할 액션 세 요소로 분해해 보여주는 지속 모드다. 물은 만큼만 답하고,
-  근거 없이 동의하지 않고, 모델 말버릇을 쓰지 않고, 여러 단계가 얽힌 작업은 단계별 책임, 입출력
-  계약, 블랙박스, 느슨한 결합으로 나눠 다룬다. `grill` 은 시작 전에 premortem 으로 숨은 결정을
-  찾고 design tree 로 매핑해 라운드 단위로 AskUserQuestion 으로 캐묻는 단발 모드다. `aar` 는
+  근거 없이 동의하지 않는다. 여러 단계가 얽힌 작업은 책임과 입출력 계약으로 나눈다. `grill` 은 시작 전에 premortem 으로 숨은 결정을
+  찾고 design tree 로 매핑해 라운드 단위로 AskUserQuestion 으로 캐묻는 단발 모드다. `ask` 는
+  작업 하나를 맡기 전에 의중이 갈리는 지점만 1~4개 묻고 답대로 바로 실행하는 단발 모드다. `aar` 는
   끝난 뒤 After Action Review 네 질문으로 돌아보고 교훈은 CLAUDE.md, SKILL.md, 메모리에,
   결정은 ADR 로 docs/decisions/ 에 남기는 단발 모드다. Use when the user says "간결하게",
   "토큰 줄여", "caveman", "brief mode", "be brief"; or wants their thinking stress-tested
   ("계획 검증해줘", "캐물어봐", "압박 질문", "grill me", "poke holes in this", "premortem");
+  or wants to be asked before one task runs ("확인받고 진행해", "의중 물어보고 해줘", "먼저 물어보고 작업해",
+  "ask me first");
   or wants to look back ("회고하자", "AAR", "aar 돌려", "이번 세션 돌아보자", "같은 실수 안
   하게 해줘", "교훈 남겨", "이 결정 기록해", "ADR", "왜 X 로 했었지", "lessons learned",
   "record this decision"); or wants a pipeline boundary ("계약 정의해줘", "블랙박스로 두고",
@@ -17,7 +19,7 @@ description: >
   /humanism_talk. 작업이 시행착오 끝에 마무리됐고 사용자가 원인이나 재발 방지를 묻거나,
   프레임워크, DB, 구조, 도구의 트레이드오프를 이야기하면 "회고"라는 말이 없어도 `aar` 로 켠다.
   공식 포스트모템과 코드 리뷰에는 쓰지 않는다.
-argument-hint: "[brief|grill|aar [decision <주제>]|off]"
+argument-hint: "[brief|grill|ask <작업>|aar [decision <주제>]|off]"
 ---
 
 # Humanism Talk: 대화 규율
@@ -36,11 +38,12 @@ argument-hint: "[brief|grill|aar [decision <주제>]|off]"
 |---|---|---|
 | `/humanism_talk brief` (기본) | 압축 응답 + 3요소 | 지속. 끌 때까지 모든 응답에 적용 |
 | `/humanism_talk grill` | 라운드 심문 | 단발. frontier 가 비면 종료 |
+| `/humanism_talk ask <작업>` | 짧게 묻고 바로 실행 | 단발. 작업이 끝나면 종료 |
 | `/humanism_talk aar` | 작업 회고와 결정 기록 | 단발. 승인받은 반영이 끝나면 종료 |
 | `/humanism_talk aar decision <주제>` | 회고 없이 결정 하나를 ADR 로 | 단발 |
 | `/humanism_talk off` | `brief` 해제 | 일반 산문으로 복귀 |
 
-인자 없이 부르면 `brief` 를 켠다. 트리거 문구로도 들어온다. "간결하게", "토큰 줄여"는 `brief`, "계획 검증해줘", "캐물어봐"는 `grill`, "회고하자", "이 결정 기록해", "왜 X 로 했었지"는 `aar`.
+인자 없이 부르면 `brief` 를 켠다. 트리거 문구로도 들어온다. "간결하게", "토큰 줄여"는 `brief`, "계획 검증해줘", "캐물어봐"는 `grill`, "확인받고 진행해", "먼저 물어보고 작업해"는 `ask`, "회고하자", "이 결정 기록해", "왜 X 로 했었지"는 `aar`.
 
 ## brief: 압축 응답
 
@@ -132,6 +135,17 @@ AskUserQuestion 을 쓸 수 없는 환경이면 채팅으로 묻되, 질문마�
 
 frontier 가 비면 끝이다. design tree 의 모든 가지를 밟았고, 조용히 가정하고 넘어간 게 없는 상태. 사용자가 공유된 이해에 도달했다고 확인하기 전에는 실행하지 않는다.
 
+## ask: 짧게 묻고 바로 실행
+
+작업 하나를 맡았는데 의중이 갈릴 수 있을 때 쓴다. `grill` 은 계획 전체를 더 물을 것이 없을 때까지 캐묻고 합의를 확인한 뒤에야 실행한다. `ask` 는 한 번만 묻고 답을 받으면 바로 실행한다. 묻다 보니 갈리는 지점이 4개를 넘거나 답마다 새 결정이 매달리면 `grill` 로 넘어가자고 제안한다.
+
+1. **파악**: 인자로 받은 작업을, 없으면 직전에 요청한 작업을 대상으로 삼는다. 둘 다 없으면 무엇을 할지 묻는다. 필요한 만큼만 읽고 파일은 고치지 않는다.
+2. **질문**: 의중이 갈리는 지점을 1~4개 골라 AskUserQuestion 한 번으로 묻는다. 대개 어디까지 손댈지, 어느 방식으로 할지, 여러 후보 중 무엇을 고칠지, 테스트나 문서나 커밋을 함께 할지에서 갈린다. 묻는 형식은 `grill` 의 "질문은 AskUserQuestion 으로" 절을 따르고, 코드나 화면 모양이 갈리면 선택지의 `preview` 에 예시를 넣는다.
+3. **실행**: 답과 "Other" 로 쓴 내용을 그대로 반영해 바로 실행한다. 되돌릴 수 없는 일은 그 일을 지목해 물었을 때만 실행한다.
+4. **새 갈림길**: 실행 중 답으로 정해지지 않은 갈림길이 나오면 짐작하지 않고 다시 묻는다.
+
+코드에서 확인할 수 있는 사실과 사용자가 이미 정한 것은 묻지 않는다. 물을 것이 없으면 무엇을 할지 한 문장으로 밝히고 진행한다.
+
 ## aar: 작업 회고와 결정 기록
 
 **켤 때 `references/aar.md` 를 읽는다.** 네 질문(무엇을 기대했나, 실제로 무엇이 일어났나, 왜 달랐나, 다음엔 무엇을 하나), 교훈 기준, 결정 임계값, 저장 위치, ADR 양식 규칙, 승인 절차가 거기 있다.
@@ -142,7 +156,7 @@ frontier 가 비면 끝이다. design tree 의 모든 가지를 밟았고, 조�
 - **교훈과 결정을 나눈다.** 다음 세션이 따를 규칙은 교훈이라 `CLAUDE.md`, `SKILL.md`, 메모리로 간다. 대안 중 하나를 고르고 무엇을 감수했는가는 결정이라 `docs/decisions/NNNN-제목.md` 로 간다. 별도 LESSONS 파일은 만들지 않는다.
 - **승인 전에 파일을 고치지 않는다.** 대상 파일과 넣을 문장을 계획으로 보여주고 AskUserQuestion 으로 묻는다. 사용자가 "적용해", "기록해"라고 이미 말한 것만 바로 쓴다.
 
-## 세 모드를 잇기
+## 모드를 잇기
 
 따로 쓰는 도구가 아니다. 이어지는 지점이 있다.
 
