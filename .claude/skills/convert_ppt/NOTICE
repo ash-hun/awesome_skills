@@ -1,0 +1,6 @@
+convert_ppt includes work from the Anthropic "pptx" skill, licensed under Apache-2.0 (LICENSE-APACHE.txt).
+
+Copied unchanged:  scripts/ except run.sh, render.py and split_charts.py
+Adapted:           references/create.md, references/edit.md, references/qa.md
+                   (split into files; commands, rendering and Korean font rules changed)
+Written here (MIT): SKILL.md, references/rebuild.md, scripts/run.sh, scripts/render.py, scripts/split_charts.py

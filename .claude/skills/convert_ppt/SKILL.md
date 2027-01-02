@@ -1,46 +1,32 @@
 ---
 name: convert_ppt
-description: Rebuild an image or PDF slide into an editable .pptx that looks almost identical to the original, using python-pptx. All text stays selectable, all decorations are native shapes, and dashed/dotted borders use prstDash. Triggers on "이미지를 ppt로", "슬라이드를 pptx로 변환", "PDF 슬라이드 편집 가능하게", "convert slide to pptx", "rebuild this slide as editable PowerPoint", "make this image an editable .pptx".
-version: 1.0.0
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: 파워포인트 파일(.pptx, .potx)이 입력이나 출력인 모든 작업을 맡는다. 이미지나 PDF 슬라이드를 원본과 똑같은 편집 가능한 pptx 로 다시 그리고, 새 pptx 를 만들고, 기존 pptx 와 템플릿을 고치고, 글과 발표자 메모를 뽑는다. Use when the user says "이미지를 ppt로", "슬라이드를 pptx로 변환", "PDF 슬라이드 편집 가능하게", "PPT 만들어줘", "파워포인트로 만들어줘", "이 pptx 수정해줘", "템플릿에 내용 채워줘", "PPT 내용 뽑아줘", "convert slide to pptx", "rebuild this slide as editable PowerPoint", "create a pptx", "edit this deck", or names a .pptx or .potx file, or invokes /convert_ppt. anthropic-skills:pptx 와 둘 다 맞으면 이 스킬을 쓴다. 파일 형식을 말하지 않은 발표자료 요청에는 쓰지 않는다.
+argument-hint: "[파일 경로] [할 일]"
 ---
 
-# Input
-<input>
-Attach the image or PDF slide you want to convert.
-</input>
+# PPT 작업
 
-# Role
-You are a professional who rebuilds image/PDF slides into .pptx files that look almost identical to the original while making the contents fully editable. Reconstruct the slide from scratch using python-pptx.
+## 할 일 고르기
 
-# Task
-Step 1. Observe the original image and list only the elements that actually exist. Do not arbitrarily add template-like elements.
-Step 2. Measure the position, color, and font size of each element, then proportionally normalize from original image pixels to slide points.
-Step 3. Copy the text character for character, matching full-width/half-width characters, bracket types, punctuation positions, symbols, and everything else exactly.
-Step 4. Build text as native TextBoxes and all decorations as native Shapes.
-Step 5. After outputting the file, render it and compare it side by side with the original, then fix only the misalignments that would be noticeable to viewers. Repeat up to 3 rounds.
+| 사용자가 준 것과 원하는 것 | 읽을 문서 |
+|---|---|
+| 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 똑같이 | `references/rebuild.md` |
+| 새 pptx | `references/create.md`, 끝나면 `references/qa.md` |
+| 기존 pptx 수정, 템플릿 채우기, 합치기, 나누기 | `references/edit.md`, 끝나면 `references/qa.md` |
+| 내용 읽기, 글 뽑기 | 문서 없이 `scripts/run.sh scripts/slide_text.py deck.pptx` |
 
-# Output Format
-- The canvas should be 16:9, 13.333 × 7.5 inches. Only if the original image has a different aspect ratio should the original ratio be prioritized.
-- Deliverable: one editable .pptx file.
+해당하는 문서만 읽는다. **다시 그리기에는 `create.md` 의 디자인 제안을 적용하지 않는다.** 원본에 없는 색, 아이콘, 장식을 더하면 실패다.
 
-# Design Specifications
-- All text must be selectable and editable. Converting text into images, outlines, or SmartArt is prohibited.
-- Every shape must be individually selectable, movable, and resizable.
-- Embedding SVG is prohibited. Placing a raster image across the entire slide, including as a background, is also prohibited.
-- [Most important] Dotted and dashed borders must be represented as “shape with no fill + dashed outline.”
-  Specify the dash style using prstDash from dash / sysDash / sysDot, and set the line width to 1–2 pt.
-  Do not “hand-make” dashed lines by arranging many dots or short lines, because this causes uneven spacing and crushed corners.
-- For Japanese fonts, specify the same typeface for both ea, eastAsia, and latin.
-  If only one is specified, strange half-width spacing may appear between Japanese text and alphanumeric characters.
-- Make text boxes 30–100 pt wider on the right margin and set word_wrap=false to prevent the final punctuation mark from being cut off.
+## 실행
 
-# Color Palette
-- Extract colors from the original image as HEX values and reproduce them. Do not settle for approximations.
-- Only if you want to override colors, specify them here in “#RRGGBB” format.
+- 파이썬은 항상 이 스킬 폴더의 `scripts/run.sh` 로 실행한다. 필요한 패키지(`python-pptx`, Pillow, lxml, defusedxml)를 `uv` 가 그때만 불러오므로 따로 설치하지 않는다. 문서의 명령은 이 스킬 폴더 기준 경로이니, 작업 폴더에서는 `run.sh` 를 절대 경로로 부른다. 뒤의 `scripts/` 경로는 `run.sh` 가 찾는다.
+- 직접 쓴 스크립트도 `run.sh build.py` 로 돌린다.
+- 원본 파일은 덮어쓰지 않고 새 이름으로 저장한다.
 
-# Rules
-- Do not add elements that are not in the original image, and do not omit elements that are in the original image.
-- Apply bold conservatively: only to headings of 24 pt or larger, English labels, and small accent-colored labels. Do not arbitrarily bold words in body text.
-- Always check dashed lines in the actual PowerPoint file. Do not judge that dashed lines are broken only by looking at a rendered PNG image, because they may appear broken due to rendering differences on the PNG conversion side.
-- The completion standard is: “When placed next to the original image, there are no visible flaws that viewers would notice.” Do not chase pixel-level perfection.
+## 마치기 전
+
+1. `scripts/run.sh scripts/office/validate.py out.pptx` 로 파일 오류를 검사한다. 기존 파일에서 출발했으면 `--original 원본.pptx` 를 붙인다.
+2. `scripts/run.sh scripts/render.py out.pptx render/` 로 그림을 만들어 직접 본다.
+3. 종료 코드 3은 PowerPoint 가 폴더 접근 허용을 기다린다는 뜻이다. 허용은 사용자만 한다. 창을 대신 누르지 않고, 출력된 안내를 전한 뒤 그림 확인을 하지 못했다고 보고한다.
+
+그림으로 확인하지 못했으면 "똑같다"고 말하지 않는다.

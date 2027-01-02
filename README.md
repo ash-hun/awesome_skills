@@ -97,7 +97,7 @@ awesome-skills brief on
 | [`circular-grid-logo`](.claude/skills/circular-grid-logo/SKILL.md) | `/circular-grid-logo` | 원형 컨스트럭션 그리드로 로고, 엠블럼, 워드마크를 설계하고 SVG, PNG, 파비콘으로 내보낸다 | 이 저장소 |
 | [`blueprint`](.claude/skills/blueprint/SKILL.md) | `/blueprint` | 아키텍처, 인프라 IN/OUT 흐름, 시퀀스, 담당 조직별 관계도, ERD, 상태도, 클래스도를 모델 하나에서 그리고, 빠진 담당, 포트, 실행 위치를 그림에 드러낸다 | 이 저장소 + [kieler/elkjs](https://github.com/kieler/elkjs) + [meta/astryx](https://github.com/meta/astryx) |
 | [`create_video`](.claude/skills/create_video/SKILL.md) | `/create_video [영상 설명]` | 모션 그래픽과 자막은 Remotion, 절차적 영상은 직접 렌더, 실사 3D 한 샷은 Code2Video harness 로 만든다. 방식을 고르고 승인받은 뒤 제작하고, 프레임을 확인해 mp4 로 낸다 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) + [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) + 이 저장소 |
-| [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 다시 만든다 | 이 저장소 |
+| [`convert_ppt`](.claude/skills/convert_ppt/SKILL.md) | `/convert_ppt` | 이미지나 PDF 슬라이드를 편집 가능한 pptx 로 똑같이 다시 그리고, 새 pptx 를 만들고, 기존 pptx 와 템플릿을 고친다 | 이 저장소, Anthropic `pptx` |
 | [`yunmun`](.claude/skills/yunmun/SKILL.md) | `/yunmun` | 이미 쓰인 글을 의미를 바꾸지 않고 읽기 쉽게 다듬는다. 문서 파일은 수치, 링크, 표가 그대로인지 스크립트로 대조한다 | 이 저장소 |
 
 모든 스킬이 대화 문맥에서도 자동으로 잡힌다. `create_video` 는 제작 전에 승인을 받고, 비용이 큰 실사 방식은 예상 시간과 비용을 따로 알린다.
@@ -373,6 +373,7 @@ awesome_skills/
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) 3.5 | Apache-2.0 | `blueprint` 의 ERD, 상태도, 클래스도에서 다룰 표기 항목을 참고. 코드는 옮기지 않고 다시 씀 |
 | [erikdkennedy/figtree](https://github.com/erikdkennedy/figtree) | OFL-1.1 ([전문](.claude/skills/blueprint/scripts/vendor/FIGTREE-LICENSE.txt)) | `blueprint` 그림의 라틴 글꼴 |
 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) `nano-code2video` | Apache-2.0 ([전문](.claude/skills/create_video/LICENSE-APACHE.txt)) | `create_video` 의 직접 렌더와 실사 harness. harness 원본은 설치할 때 내려받고 macOS 용 패치만 포함 |
+| Anthropic `pptx` 스킬 | Apache-2.0 ([전문](.claude/skills/convert_ppt/LICENSE-APACHE.txt)) | `convert_ppt` 의 새로 만들기, 고치기, 검사 문서와 스크립트. 바꾼 곳은 [NOTICE](.claude/skills/convert_ppt/NOTICE) 에 적음 |
 | [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) | MIT ([전문](.claude/skills/create_video/LICENSE-REMOTION-SKILL.txt)) | `create_video` 의 Remotion 부품, 디자인 기준, 효과음 합성 |
 | 이 저장소 | MIT | `common` 의 `docs`, `dev_principle` 의 수렴과 투영 축, 리팩토링, 테스트와 문서 규칙, `msg_check`, `research_kit`, `paper_write`, `circular-grid-logo`, `blueprint`, `create_video` 의 방식 선택과 macOS 실행 스크립트 |
 
