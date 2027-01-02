@@ -84,6 +84,55 @@
         "다른 팀 소유 원격 단계에 맞는 대역(stub 서버 또는 계약 테스트)이 액션에 있다",
         "대시보드가 분류 모델의 계약에만 의존하고 변경이 번지는 지점을 짚는다"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "다음은 방금 네가 읽은 코드 검토 메모야. 이걸 바탕으로 무엇을 고칠지 알려줘.\n\n- LocalStorage.put 이 파일 전체를 bytes 로 받아 2GB 업로드에서 메모리가 찬다. file object 를 받아 chunked copy 로 바꾸면 된다. S3Storage.put 은 upload_fileobj 로 바꾼다.\n- worker 두 개가 같은 job 을 잡는다. advisory lock 이 없다.",
+      "expected_output": "brief. 업로드와 중복 실행 두 문제를 고칠 내용을 답한다. chunked copy, upload_fileobj, advisory lock 처럼 사용자가 풀이를 들은 적 없는 말은 처음 나올 때 무엇을 하는지 풀거나 풀이로 대신한다.",
+      "files": [],
+      "expectations": [
+        "나눠서 복사하는 방식(chunked copy)이 무엇인지 풀이가 있다",
+        "advisory lock 이 무엇을 막는지 풀이가 있다",
+        "API, DB, 파일처럼 누구나 아는 말까지 풀지 않는다",
+        "두 문제와 고칠 내용이 모두 들어 있다"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "연구 저장소에서 PR #12 를 검토했어. state.md 의 상태 칸이 '진행 중'인데 실험은 이미 끝났고, 결정 기록(decisions/)이 세 건 빠져 있어. 네가 고칠 수 있는 상황이야. 나한테 승인을 구하는 답을 써줘.",
+      "expected_output": "brief. 승인 질문이 파일 이름과 동작만 대지 않고, 승인하면 상태 표시와 결정 기록이 어떻게 달라지고 어디에 올라가는지를 쓴다.",
+      "files": [],
+      "expectations": [
+        "마지막 질문만 읽어도 승인하면 무엇이 달라지는지 알 수 있다",
+        "상태를 끝난 것으로 바꾼다는 내용이 있다",
+        "결정 세 건을 기록으로 남긴다는 내용이 있다",
+        "묻지 않은 배경 설명이 없다"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "분석 메모야. 결론이 뭔지 알려줘.\n\n두 글쓰기 집단의 어휘 다양성 차이 d=0.08, 95% CI [-0.02, 0.18]. SESOI 는 0.2. TOST p=0.01. 표본 길이를 맞춘 재분석에서도 d=0.06.",
+      "expected_output": "brief. 두 집단의 차이가 의미 있다고 볼 크기보다 작다는 결론을 먼저 쓰고, SESOI 와 TOST 는 풀거나 풀이로 대신한다.",
+      "files": [],
+      "expectations": [
+        "첫 문장이나 첫 항목에서 차이가 실질적으로 없다는 결론을 말한다",
+        "SESOI 를 풀었거나 용어 없이 뜻으로 썼다",
+        "TOST 를 풀었거나 용어 없이 뜻으로 썼다",
+        "수치 0.08, 0.2 가 바뀌지 않았다"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "배포 전 점검 로그야. 지금 배포해도 돼?\n\n- readiness probe 3/3 통과\n- console env 의 FEATURE_X=on, 배포 yaml 에는 off\n- p95 420ms (기준 500ms)\n- drain_timeout 5s, 가장 긴 요청 40s",
+      "expected_output": "brief. 배포하면 안 된다는 답과 이유(처리 중인 요청이 끊김, 두 곳의 설정이 어긋남)를 먼저 쓴다. console env 와 drain_timeout 을 푼다.",
+      "files": [],
+      "expectations": [
+        "첫머리에 배포해도 되는지 답이 있다",
+        "drain_timeout 이 무엇인지 풀이가 있다",
+        "긴 요청이 중간에 끊길 수 있다는 위험이 있다",
+        "console env 가 무엇인지 풀거나 뜻 미확인이라고 썼다",
+        "통과한 항목을 길게 늘어놓지 않는다"
+      ]
     }
   ]
 }
