@@ -11,6 +11,9 @@
 
 set -uo pipefail
 
+# Skip the nested `claude -p` call made by the yunmun display hook.
+if [ -n "${YUNMUN_HOOK_ACTIVE:-}" ]; then exit 0; fi
+
 EVENT="${1:-SessionStart}"
 HOME_DIR="${AWESOME_SKILLS_HOME:-$HOME/.awesome-skills}"
 BRIEF="$HOME_DIR/.claude/skills/humanism_talk/references/brief.md"
